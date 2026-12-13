@@ -13,6 +13,8 @@ as **Phishing** or **Legitimate**, compares them, and serves them in a web app.
 
 **Project report:** [PDF](Project_Report_BERT_vs_FNet.pdf) (opens on GitHub) · [Word](Project_Report_BERT_vs_FNet.docx)
 
+**Research paper (IEEE conference format):** [PDF](paper/Paper_BERT_vs_FNet_IEEE.pdf) · [Word](paper/Paper_BERT_vs_FNet_IEEE.docx)
+
 **Live demo:** https://phishing-bert-vs-fnet.streamlit.app/
 
 ## Notebooks (recommended way to run it)
