@@ -1,0 +1,54 @@
+{
+  "paper_dataset_clean": 200278,
+  "seen_in_our_train_or_val": 170372,
+  "unseen": 29906,
+  "test_emails": 9999,
+  "test_phishing": 4734,
+  "test_legitimate": 5265,
+  "per_source": {
+    "CEAS_08": {
+      "emails": 1896,
+      "phishing": 1032
+    },
+    "Enron": {
+      "emails": 1454,
+      "phishing": 680
+    },
+    "Ling": {
+      "emails": 143,
+      "phishing": 23
+    },
+    "Nazario_5": {
+      "emails": 76,
+      "phishing": 75
+    },
+    "Nigerian_5": {
+      "emails": 160,
+      "phishing": 160
+    },
+    "SpamAssasin": {
+      "emails": 275,
+      "phishing": 70
+    },
+    "TREC_05": {
+      "emails": 2537,
+      "phishing": 1074
+    },
+    "TREC_06": {
+      "emails": 810,
+      "phishing": 191
+    },
+    "TREC_07": {
+      "emails": 2648,
+      "phishing": 1429
+    }
+  },
+  "validation_set_emails": 2000,
+  "gpu": "AMD Radeon RX 9060 XT",
+  "paper_reported_bert_merged": {
+    "accuracy": 0.9865,
+    "precision": 0.9861,
+    "recall": 0.9857,
+    "f1": 0.9859
+  }
+}

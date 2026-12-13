@@ -1,0 +1,28 @@
+[
+  {
+    "model": "bert",
+    "device": "cuda",
+    "gpu": "AMD Radeon RX 9060 XT",
+    "mixed_precision": true,
+    "sec_per_train_step": 0.2125348949992258,
+    "train_emails_per_sec": 75.28175549741272,
+    "eval_emails_per_sec": 270.5523622368794,
+    "peak_gpu_memory_mb": 4766.0634765625,
+    "est_minutes_per_epoch": 33.22561343207873,
+    "est_minutes_total_training": 99.6768402962362,
+    "est_minutes_test_eval": 1.8696319231929535
+  },
+  {
+    "model": "fnet",
+    "device": "cuda",
+    "gpu": "AMD Radeon RX 9060 XT",
+    "mixed_precision": true,
+    "sec_per_train_step": 0.19725488999974913,
+    "train_emails_per_sec": 81.11332499802843,
+    "eval_emails_per_sec": 242.71955121101038,
+    "peak_gpu_memory_mb": 4084.88037109375,
+    "est_minutes_per_epoch": 31.185695286925956,
+    "est_minutes_total_training": 93.55708586077786,
+    "est_minutes_test_eval": 2.084023848962965
+  }
+]

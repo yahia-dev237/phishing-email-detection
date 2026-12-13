@@ -1,0 +1,10 @@
+,BERT-base (self-attention),FNet-base (Fourier mixing)
+CEAS_08,0.9947,0.9953
+Enron,0.9904,0.9931
+Ling,0.993,0.972
+Nazario_5,1.0,1.0
+Nigerian_5,0.9938,0.9812
+SpamAssasin,0.9891,0.9891
+TREC_05,0.9917,0.9909
+TREC_06,0.9901,0.9864
+TREC_07,0.997,0.9951

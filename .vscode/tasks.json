@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run everything (train + test BERT, then FNet, compare)",
+      "type": "shell",
+      "command": "cmd /c run_all.bat",
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Speed test (estimate training time)",
+      "type": "shell",
+      "command": ".\\.venv-gpu\\Scripts\\python.exe src\\benchmark_speed.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Web app",
+      "type": "shell",
+      "command": ".\\.venv-gpu\\Scripts\\python.exe -m streamlit run app\\app.py",
+      "problemMatcher": [],
+      "isBackground": true
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+"""
+Step 8: web interface for the phishing detector.
+
+    streamlit run app/app.py
+
+The user enters an email subject and body; the app shows
+  * Classification   : Phishing or Legitimate
+  * Confidence score : probability of each class
+  * Security warning : shown whenever phishing is detected
+Predictions can come from BERT, FNet, or both side by side.
+Nothing typed into the app is stored or sent anywhere.
+"""
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+import config as C  # noqa: E402
+from common import PhishingDetector  # noqa: E402
+
+st.set_page_config(page_title="Phishing Email Detector", page_icon="🛡️", layout="centered")
+
+EXAMPLES = {
+    "— choose an example —": ("", ""),
+    "Suspicious: account suspended": (
+        "Urgent: Your account has been suspended",
+        "Dear customer, we detected unusual sign-in activity on your account. "
+        "Verify your identity within 24 hours here: http://secure-verify.example-login.net "
+        "or your account will be closed permanently."),
+    "Normal: meeting reminder": (
+        "Project meeting moved to 3pm",
+        "Hi team, quick note that tomorrow's project meeting is moved to 3pm in room B. "
+        "Agenda is unchanged. Thanks, Sara"),
+}
+
+
+@st.cache_resource(show_spinner="Loading model ...")
+def get_detector(key: str):
+    return PhishingDetector(key)
+
+
+def available_models():
+    return [k for k in C.MODEL_REGISTRY if (C.MODELS_DIR / k / "best").exists()]
+
+
+def show_result(name: str, r: dict):
+    st.subheader(name)
+    if r["is_phishing"]:
+        st.error(f"**Classification: PHISHING** — {r['prob_phishing']:.1%} confidence")
+    else:
+        st.success(f"**Classification: LEGITIMATE** — {r['prob_legitimate']:.1%} confidence")
+    c1, c2 = st.columns(2)
+    c1.metric("P(Phishing)", f"{r['prob_phishing']:.2%}")
+    c2.metric("P(Legitimate)", f"{r['prob_legitimate']:.2%}")
+    st.progress(r["prob_phishing"], text="Phishing probability")
+
+
+models = available_models()
+st.title("🛡️ Phishing Email Detector")
+st.caption("Fine-tuned Transformer encoders: BERT (self-attention) vs FNet (Fourier mixing)")
+
+tab_detect, tab_compare = st.tabs(["Analyze an email", "Model comparison"])
+
+with tab_detect:
+    if not models:
+        st.warning("No trained model found in `models/`. Train one first: "
+                   "`python src/train.py --model bert` and `--model fnet`.")
+        st.stop()
+
+    labels = {k: C.MODEL_REGISTRY[k]["display_name"] for k in models}
+    options = list(labels.values()) + (["Both (side by side)"] if len(models) > 1 else [])
+    choice = st.radio("Model", options, horizontal=True)
+
+    def load_example():
+        st.session_state["subject"], st.session_state["body"] = EXAMPLES[st.session_state["example"]]
+
+    st.selectbox("Load an example", list(EXAMPLES), key="example", on_change=load_example)
+    subject = st.text_input("Email subject", key="subject", max_chars=500)
+    body = st.text_area("Email body", key="body", height=220, max_chars=20000)
+
+    if st.button("Analyze email", type="primary", use_container_width=True):
+        if not body.strip() and not subject.strip():
+            st.warning("Please enter at least a subject or a body.")
+            st.stop()
+        keys = models if choice.startswith("Both") else [k for k, v in labels.items() if v == choice]
+        results = {}
+        cols = st.columns(len(keys))
+        for col, k in zip(cols, keys):
+            with col:
+                results[k] = get_detector(k).predict(subject, body)
+                show_result(labels[k], results[k])
+
+        if any(r["is_phishing"] for r in results.values()):
+            st.error(
+                "⚠️ **Security warning: this email shows signs of phishing.**\n\n"
+                "- Do **not** click links or open attachments in it.\n"
+                "- Do **not** enter passwords, card numbers or verification codes.\n"
+                "- Verify the sender through an official channel you already know.\n"
+                "- Report it to your IT/security team, then delete it.")
+        else:
+            st.info("No phishing detected. Stay cautious: no automatic filter is perfect.")
+        if len(results) == 2:
+            a, b = results.values()
+            if a["is_phishing"] != b["is_phishing"]:
+                st.warning("The two models disagree on this email — treat it as suspicious.")
+
+    st.caption("Input is processed locally for prediction only and is not stored.")
+
+with tab_compare:
+    table = C.RESULTS_DIR / "comparison" / "comparison.csv"
+    if table.exists():
+        st.markdown("**Results on the independent labelled test set (15%)**")
+        st.dataframe(pd.read_csv(table), hide_index=True, use_container_width=True)
+        for img in ["metrics_bar.png", "confusion_matrices.png", "efficiency.png"]:
+            p = C.RESULTS_DIR / "comparison" / img
+            if p.exists():
+                st.image(str(p))
+        sig = C.RESULTS_DIR / "comparison" / "significance.json"
+        if sig.exists():
+            st.json(json.loads(sig.read_text()))
+    else:
+        st.info("Run `python src/evaluate.py` for both models, then `python src/compare.py`.")

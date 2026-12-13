@@ -1,0 +1,57 @@
+{
+  "model": "fnet",
+  "display_name": "FNet-base (Fourier mixing)",
+  "checkpoint": "google/fnet-base",
+  "from_scratch": false,
+  "device": "cuda",
+  "mixed_precision": true,
+  "parameters": 82862594,
+  "train_rows": 141632,
+  "val_rows": 30350,
+  "hyperparameters": {
+    "epochs": 3,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "max_length": 256,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "grad_accum_steps": 1,
+    "seed": 42
+  },
+  "best_val_f1": 0.9924362236127346,
+  "total_train_time_sec": 6096.988086999998,
+  "avg_epoch_time_sec": 1848.9906923000005,
+  "peak_gpu_memory_mb": 4085.63037109375,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.11031463301801155,
+      "val_loss": 0.06226813263908839,
+      "epoch_time_sec": 1765.7652837999995,
+      "val_accuracy": 0.9840856672158155,
+      "val_precision": 0.996330534189542,
+      "val_recall": 0.9703780068728523,
+      "val_f1": 0.9831830368023398
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.025820708844508513,
+      "val_loss": 0.030020166274276755,
+      "epoch_time_sec": 1762.859433200003,
+      "val_accuracy": 0.9922570016474465,
+      "val_precision": 0.9905421150023987,
+      "val_recall": 0.9933333333333333,
+      "val_f1": 0.9919357606121959
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.006516775604643247,
+      "val_loss": 0.04414735408860974,
+      "epoch_time_sec": 2018.347359899999,
+      "val_accuracy": 0.9927512355848435,
+      "val_precision": 0.9929141441937259,
+      "val_recall": 0.9919587628865979,
+      "val_f1": 0.9924362236127346
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "accuracy": 0.9944645799011532,
+  "precision": 0.9954523530627714,
+  "recall": 0.9929892088803354,
+  "f1": 0.9942192553850389,
+  "f1_macro": 0.9944545926081272,
+  "confusion_matrix": [
+    [
+      15735,
+      66
+    ],
+    [
+      102,
+      14447
+    ]
+  ],
+  "roc_auc": 0.9997757002018399,
+  "report": "              precision    recall  f1-score   support\n\n  Legitimate     0.9936    0.9958    0.9947     15801\n    Phishing     0.9955    0.9930    0.9942     14549\n\n    accuracy                         0.9945     30350\n   macro avg     0.9945    0.9944    0.9945     30350\nweighted avg     0.9945    0.9945    0.9945     30350\n",
+  "model": "bert",
+  "display_name": "BERT-base (self-attention)",
+  "test_rows": 30350,
+  "device": "cuda",
+  "inference_total_sec": 125.20289269999921,
+  "inference_ms_per_email": 4.125301242174603,
+  "throughput_emails_per_sec": 242.406539861041
+}

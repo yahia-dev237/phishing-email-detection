@@ -1,0 +1,14 @@
+# Install PyTorch first, matching your hardware (https://pytorch.org/get-started/locally/):
+#   NVIDIA GPU : pip install torch --index-url https://download.pytorch.org/whl/cu128
+#   CPU only   : pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.3
+transformers>=4.40
+sentencepiece          # FNet tokenizer
+huggingface_hub
+pandas
+pyarrow
+scikit-learn
+scipy
+matplotlib
+tqdm
+streamlit

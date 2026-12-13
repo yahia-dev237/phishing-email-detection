@@ -1,0 +1,44 @@
+Run started Sat 12/12/2026 22:58:08.78 
+START 01_data_preparation  Sat 12/12/2026 22:58:08.78 
+[NbConvertApp] Converting notebook notebooks\01_data_preparation.ipynb to notebook
+D:\deep learning project\.venv-gpu\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 77848 bytes to notebooks\01_data_preparation.ipynb
+DONE 01_data_preparation  Sat 12/12/2026 22:58:08.78 
+START 02_model_components  Sat 12/12/2026 22:58:08.78 
+[NbConvertApp] Converting notebook notebooks\02_model_components.ipynb to notebook
+D:\deep learning project\.venv-gpu\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 51860 bytes to notebooks\02_model_components.ipynb
+DONE 02_model_components  Sat 12/12/2026 22:58:08.78 
+START 03_train_bert  Sat 12/12/2026 22:58:08.78 
+[NbConvertApp] Converting notebook notebooks\03_train_bert.ipynb to notebook
+D:\deep learning project\.venv-gpu\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 170424 bytes to notebooks\03_train_bert.ipynb
+DONE 03_train_bert  Sat 12/12/2026 22:58:08.78 
+START 04_train_fnet  Sat 12/12/2026 22:58:08.78 
+[NbConvertApp] Converting notebook notebooks\04_train_fnet.ipynb to notebook
+D:\deep learning project\.venv-gpu\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 171692 bytes to notebooks\04_train_fnet.ipynb
+DONE 04_train_fnet  Sat 12/12/2026 22:58:08.78 
+START 05_evaluation_and_comparison  Sat 12/12/2026 22:58:08.78 
+[NbConvertApp] Converting notebook notebooks\05_evaluation_and_comparison.ipynb to notebook
+D:\deep learning project\.venv-gpu\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 465149 bytes to notebooks\05_evaluation_and_comparison.ipynb
+DONE 05_evaluation_and_comparison  Sat 12/12/2026 22:58:08.78 
+START 06_unseen_emails_demo  Sat 12/12/2026 22:58:08.78 
+[NbConvertApp] Converting notebook notebooks\06_unseen_emails_demo.ipynb to notebook
+D:\deep learning project\.venv-gpu\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 85063 bytes to notebooks\06_unseen_emails_demo.ipynb
+DONE 06_unseen_emails_demo  Sat 12/12/2026 22:58:08.78 
+ALL DONE Sun 12/13/2026  2:24:38.74 

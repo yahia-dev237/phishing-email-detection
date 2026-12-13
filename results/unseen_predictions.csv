@@ -1,0 +1,21 @@
+id,subject,bert_prediction,bert_p_phishing,fnet_prediction,fnet_p_phishing,models_agree
+1,Urgent: Your account has been suspended,Phishing,1.0,Phishing,1.0,True
+2,Team lunch on Thursday,Legitimate,0.0,Legitimate,0.0,True
+3,You have won a $1000 gift card!!!,Phishing,0.9998,Phishing,1.0,True
+4,Minutes from yesterday's project meeting,Legitimate,0.0,Legitimate,0.0,True
+5,Payroll update required,Phishing,0.9306,Legitimate,0.0493,False
+6,Re: invoice #4471,Legitimate,0.0,Legitimate,0.0,True
+7,Security alert: new sign-in from unknown device,Phishing,0.9997,Phishing,1.0,True
+8,Your library books are due soon,Legitimate,0.0,Legitimate,0.0,True
+9,Package delivery failed,Phishing,0.9991,Phishing,1.0,True
+10,Lecture slides for week 9,Legitimate,0.0,Legitimate,0.0,True
+11,Action required: mailbox storage full,Phishing,1.0,Phishing,1.0,True
+12,Weekend plans?,Legitimate,0.0,Legitimate,0.0,True
+13,Confirm your tax refund,Phishing,0.9999,Phishing,1.0,True
+14,Your order has shipped,Legitimate,0.0,Legitimate,0.0,True
+15,CEO request - confidential,Legitimate,0.0001,Legitimate,0.0001,True
+16,Reminder: dentist appointment,Legitimate,0.0,Legitimate,0.0,True
+17,Re: code review comments,Legitimate,0.0,Legitimate,0.0,True
+18,Unusual activity detected on your wallet,Phishing,0.9993,Phishing,1.0,True
+19,Quarterly newsletter - December,Legitimate,0.0761,Legitimate,0.0004,True
+20,Document shared with you,Phishing,0.9989,Phishing,0.9998,True

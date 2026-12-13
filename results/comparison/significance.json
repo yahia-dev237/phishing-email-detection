@@ -1,0 +1,8 @@
+{
+  "model_a": "bert",
+  "model_b": "fnet",
+  "bert_correct_fnet_wrong": 114,
+  "fnet_correct_bert_wrong": 73,
+  "mcnemar_exact_p_value": 0.0033343818618073195,
+  "significant_at_0.05": true
+}

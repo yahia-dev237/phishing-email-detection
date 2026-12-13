@@ -1,0 +1,12 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv-gpu\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": false,
+  "files.exclude": {
+    "**/__pycache__": true
+  },
+  "search.exclude": {
+    ".venv-gpu": true,
+    "data/raw": true,
+    "data/processed": true
+  }
+}

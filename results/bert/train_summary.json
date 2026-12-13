@@ -1,0 +1,57 @@
+{
+  "model": "bert",
+  "display_name": "BERT-base (self-attention)",
+  "checkpoint": "bert-base-uncased",
+  "from_scratch": false,
+  "device": "cuda",
+  "mixed_precision": true,
+  "parameters": 109483778,
+  "train_rows": 141632,
+  "val_rows": 30350,
+  "hyperparameters": {
+    "epochs": 3,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "max_length": 256,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "grad_accum_steps": 1,
+    "seed": 42
+  },
+  "best_val_f1": 0.9938084755090809,
+  "total_train_time_sec": 5935.761795299997,
+  "avg_epoch_time_sec": 1832.7163518333327,
+  "peak_gpu_memory_mb": 4766.0634765625,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.08935883095782554,
+      "val_loss": 0.04005341465135383,
+      "epoch_time_sec": 1817.268541999998,
+      "val_accuracy": 0.9890280065897858,
+      "val_precision": 0.9951933124346918,
+      "val_recall": 0.9818556701030928,
+      "val_f1": 0.9884795018162947
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.019134938523489804,
+      "val_loss": 0.030138526721021294,
+      "epoch_time_sec": 1859.9240086999998,
+      "val_accuracy": 0.994003294892916,
+      "val_precision": 0.995995581331124,
+      "val_recall": 0.9914776632302406,
+      "val_f1": 0.9937314872218778
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.005407537523729273,
+      "val_loss": 0.034704645666933605,
+      "epoch_time_sec": 1820.9565048000004,
+      "val_accuracy": 0.9940691927512356,
+      "val_precision": 0.994766561079741,
+      "val_recall": 0.992852233676976,
+      "val_f1": 0.9938084755090809
+    }
+  ]
+}
