@@ -179,6 +179,49 @@ def use_amp_for(device) -> bool:
 
 
 # -----------------------------------------------------------------------------
+# use_dft_matmul()
+# Optional speed-up for FNet on GPUs: replaces the FFT in every Fourier block
+# with the same transform written as matrix multiplications, which run in fast
+# 16-bit precision (the FFT has to fall back to 32-bit). The maths is identical:
+#     Re(FFT_seq(FFT_hidden(X))) = C_seq X C_hid - S_seq X S_hid
+# where C and S are fixed cosine and sine tables, so the trained weights are
+# used unchanged. The FNet paper uses the same trick on TPUs for short inputs.
+# Call it INSTEAD of prepare_model() for FNet. Returns the blocks changed.
+# -----------------------------------------------------------------------------
+def use_dft_matmul(model) -> int:
+    tables = {}
+
+    # dft_tables(): the cos/sin tables for one length, built once in float64 so
+    # they are exact, then stored in float32 and cached. Each table is scaled
+    # by 1/8 so the 16-bit result stays far below the fp16 limit (65,504).
+    def dft_tables(n, device, hidden):
+        key = (n, device, hidden)
+        if key not in tables:
+            k = torch.arange(n, dtype=torch.float64)
+            angle = 2 * torch.pi * torch.remainder(torch.outer(k, k), n) / n
+            cos, sin = torch.cos(angle) / 8, torch.sin(angle) / 8
+            both = torch.cat([cos, sin], dim=1) if hidden else torch.cat([cos, -sin], dim=1)
+            tables[key] = both.float().to(device)
+        return tables[key]
+
+    # dft_real(): Re(2-D DFT) of a real (batch, seq, hidden) tensor using two
+    # matrix multiplications; the 1/64 scaling is undone in float32.
+    def dft_real(x):
+        n, d = x.shape[-2], x.shape[-1]
+        z = torch.matmul(x, dft_tables(d, x.device, True))                # (b, n, 2d) = [X C, X S]
+        z = torch.cat([z[..., :d], z[..., d:]], dim=-2)                   # (b, 2n, d)
+        y = torch.matmul(dft_tables(n, x.device, False), z)               # C X C - S X S, 1/64 size
+        return y.float() * 64
+
+    changed = 0
+    for m in model.modules():
+        if type(m).__name__ == "FNetBasicFourierTransform":
+            m.fourier_transform = dft_real   # forward() then takes .real of a real tensor = itself
+            changed += 1
+    return changed
+
+
+# -----------------------------------------------------------------------------
 # model_inputs()
 # Moves a batch to the GPU/CPU, keeping only the inputs this model's forward()
 # accepts (FNet has no attention_mask) and leaving the labels out.

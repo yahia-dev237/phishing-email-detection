@@ -158,7 +158,7 @@ Everything except the encoder comes from `config.py` and the same `train.py` loo
 | Max length | 256 tokens, **fixed padding** (FNet has no attention mask, so BERT is padded the same way) |
 | Optimiser | AdamW, lr 2e-5, weight decay 0.01, linear warm-up 10% |
 | Batch / epochs | 16 / 3, early stopping on validation F1 (patience 2) |
-| Precision | fp16 mixed precision on GPU for both. FNet's FFT is computed in fp32 because cuFFT has no fp16 for size 768 |
+| Precision | fp16 mixed precision on GPU for both. FNet's FFT is computed in fp32 because the GPU FFT has no fp16 for size 768 (see the Fourier experiment below for a 16-bit alternative) |
 | Model selection | best **validation** F1. The test set is only used in `evaluate.py` |
 | Metrics | accuracy, precision, recall, F1 (phishing = positive), macro-F1, ROC-AUC, confusion matrix |
 
@@ -170,6 +170,35 @@ between the two models is statistically significant.
 
 Run the pipeline. `results/comparison/comparison.md` holds the final table, which can be pasted here.
 Do not report numbers that did not come from these scripts.
+
+## Extra experiment: making FNet's Fourier step faster on the GPU
+
+`src/fnet_fourier_experiment.py` (end of notebook 05). On this GPU, FNet's FFT cannot run in 16-bit for size 768,
+so it falls back to 32-bit in all 12 layers while BERT runs fully in 16-bit. The same Fourier transform can be
+written as matrix multiplications with fixed cosine/sine tables, `Re(FFT(X)) = C_seq X C_hid - S_seq X S_hid`,
+which run in 16-bit (`common.use_dft_matmul`, the trick the FNet paper uses on TPUs). The trained weights are
+used unchanged: **no retraining**.
+
+Same conditions for every version: same GPU (RX 9060 XT), fp16 mixed precision, batch 16 (training) / 64
+(inference), the train.py optimizer and clipping, inputs tokenised in advance, warm-up steps, GPU
+synchronisation around every measurement, median of 30 training / 20 inference steps, one model in memory at a time.
+
+**Accuracy (full test set, 30,350 emails):** the matrix version gives the **same prediction on all 30,350 emails**
+as the FFT version (F1 0.9928 for both). Only the calculation method changed.
+
+| Version | Train 256 tok (emails/s) | Predict 256 tok (emails/s) | Train 512 tok | Predict 512 tok | Train memory 512 tok | Test set (ms/email) |
+|---|---|---|---|---|---|---|
+| BERT (self-attention) | 83.3 | **304.8** | 36.5 | 108.6 | 10.5 GB | **3.67** |
+| FNet, FFT in 32-bit (as trained) | 82.4 | 243.4 | 44.1 | 123.0 | 6.9 GB | 4.01 |
+| FNet, matrix DFT in 16-bit | **83.8** | 271.7 | **44.5** | **135.3** | 7.0 GB | 3.70 |
+
+Findings:
+- The matrix version makes FNet's prediction **12% faster** at 256 tokens and 10% faster at 512, and closes the gap to BERT on the test set (3.70 vs 3.67 ms/email). Training speed barely changes (+2%), so retraining FNet with it would not save meaningful time.
+- At **256 tokens** BERT and FNet train at the same speed: most of the work is in the feed-forward layers, which are identical in both models, and BERT's attention is cheap at this length and well optimised.
+- At **512 tokens** FNet is clearly ahead: **22% faster training**, **25% faster prediction** and **33% less GPU memory** than BERT. Attention's cost grows with the square of the length, so FNet's advantage appears as emails get longer, as the FNet paper reports.
+- On the CPU (the hosted web app), FNet was already faster than BERT: about 0.6 s vs 1.0 s per email.
+
+Outputs: `results/comparison/fourier_experiment.json`, `fourier_speed.csv`, `fourier_speed.png`.
 
 ## Extra test: the dataset of Alhuzali et al. (2025)
 

@@ -1,0 +1,84 @@
+{
+  "gpu": "AMD Radeon RX 9060 XT",
+  "batch_size_train": 16,
+  "batch_size_eval": 64,
+  "precision": "fp16 autocast for all versions",
+  "versions": {
+    "bert": "BERT (self-attention)",
+    "fnet_fft": "FNet, FFT in 32-bit (as trained)",
+    "fnet_matmul": "FNet, matrix DFT in 16-bit"
+  },
+  "test_set_accuracy": {
+    "bert": {
+      "accuracy": 0.9944645799011532,
+      "precision": 0.9954523530627714,
+      "recall": 0.9929892088803354,
+      "f1": 0.9942192553850389,
+      "roc_auc": 0.9997757002018399,
+      "confusion_matrix": [
+        [
+          15735,
+          66
+        ],
+        [
+          102,
+          14447
+        ]
+      ]
+    },
+    "fnet_fft": {
+      "accuracy": 0.9931136738056013,
+      "precision": 0.9934618031658637,
+      "recall": 0.9921644099250808,
+      "f1": 0.992812682691977,
+      "roc_auc": 0.9995709315900448,
+      "confusion_matrix": [
+        [
+          15706,
+          95
+        ],
+        [
+          114,
+          14435
+        ]
+      ]
+    },
+    "fnet_matmul": {
+      "accuracy": 0.9931136738056013,
+      "precision": 0.9934618031658637,
+      "recall": 0.9921644099250808,
+      "f1": 0.992812682691977,
+      "roc_auc": 0.9995709968389971,
+      "confusion_matrix": [
+        [
+          15706,
+          95
+        ],
+        [
+          114,
+          14435
+        ]
+      ],
+      "same_predictions_as_fft_version": 1.0,
+      "emails_with_different_prediction": 0,
+      "any_nan": false
+    }
+  },
+  "test_set_speed": {
+    "bert": {
+      "test_emails": 30350,
+      "model_seconds": 111.45675459999984,
+      "ms_per_email": 3.6723807116968645
+    },
+    "fnet_fft": {
+      "test_emails": 30350,
+      "model_seconds": 121.84524199999942,
+      "ms_per_email": 4.01467024711695
+    },
+    "fnet_matmul": {
+      "test_emails": 30350,
+      "model_seconds": 112.2443482000017,
+      "ms_per_email": 3.6983310774300393
+    }
+  }
+}
