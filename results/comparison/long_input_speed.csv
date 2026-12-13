@@ -1,0 +1,16 @@
+variant,version,tokens,status,train_ms_per_email,infer_ms_per_email,peak_train_memory_mb
+fnet_fft,"FNet, FFT in 32-bit (as trained)",256,ok,27.374425000004976,2.9523624999967524,1789.5693359375
+fnet_fft,"FNet, FFT in 32-bit (as trained)",512,ok,35.04534999996167,7.244174999982533,1995.36279296875
+fnet_fft,"FNet, FFT in 32-bit (as trained)",1024,ok,56.089550000024246,17.0096124999759,2690.8408203125
+fnet_fft,"FNet, FFT in 32-bit (as trained)",2048,ok,101.24332499998445,34.965999999997166,4116.5595703125
+fnet_fft,"FNet, FFT in 32-bit (as trained)",4096,ok,190.37155000000894,69.41623749997916,6977.2470703125
+fnet_matmul,"FNet, matrix DFT in 16-bit",256,ok,28.741150000030302,3.136787500011451,1796.8193359375
+fnet_matmul,"FNet, matrix DFT in 16-bit",512,ok,35.2199249999785,7.364725000002181,2049.86279296875
+fnet_matmul,"FNet, matrix DFT in 16-bit",1024,ok,56.731700000000274,15.53503750000118,2785.3408203125
+fnet_matmul,"FNet, matrix DFT in 16-bit",2048,ok,99.6580750000362,32.52723750000541,4383.5595703125
+fnet_matmul,"FNet, matrix DFT in 16-bit",4096,ok,205.49962500001584,80.572525000008,7948.7470703125
+bert,BERT (self-attention),256,ok,34.81169999997746,3.538749999989932,2308.490234375
+bert,BERT (self-attention),512,ok,49.9109249999492,9.687675000009222,2837.28173828125
+bert,BERT (self-attention),1024,ok,98.8729499999863,28.740037500028848,5247.6630859375
+bert,BERT (self-attention),2048,out of memory (over the 70% cap),,,
+bert,BERT (self-attention),4096,not run: attention needs ~29 GB (GPU has 16 GB); froze the PC,,,

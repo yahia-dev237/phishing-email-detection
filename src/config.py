@@ -66,6 +66,16 @@ MODEL_REGISTRY = {
 # makes only FNet's Fourier step compute in float32; everything else is identical.
 USE_MIXED_PRECISION = True
 
+# How FNet computes its Fourier mixing (same result either way, no retraining):
+#   "fft"    - FFT in float32 (the GPU FFT has no 16-bit version for size 768)
+#   "matmul" - the same transform as matrix multiplications in fast 16-bit
+#   "auto"   - matmul on a GPU for inputs up to FNET_MATMUL_MAX_TOKENS tokens,
+#              FFT otherwise (CPU, or long inputs where the FFT does far less work)
+# The limit of 512 is the longest length where matmul was measured to be faster
+# (results/comparison/fourier_experiment.json).
+FNET_FOURIER = "auto"
+FNET_MATMUL_MAX_TOKENS = 512
+
 # ----------------------------------------------------------------------------
 # Training rules - identical for every model
 # ----------------------------------------------------------------------------

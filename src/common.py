@@ -143,52 +143,18 @@ def make_loader(df, tokenizer, batch_size, shuffle):
 
 # -----------------------------------------------------------------------------
 # prepare_model()
-# FNet fix for mixed precision: makes every Fourier-mixing block compute in
-# float32 (details in the docstring). Called for both models; it changes
-# nothing for BERT.
+# Chooses how FNet computes its Fourier mixing (config.FNET_FOURIER):
+#   "fft"    - FFT in float32 (the GPU FFT has no 16-bit version for size 768)
+#   "matmul" - the same transform as 16-bit matrix multiplications
+#   "auto"   - per forward pass: "matmul" on a GPU when the input has at most
+#              FNET_MATMUL_MAX_TOKENS tokens, otherwise "fft" (CPU, long inputs)
+# Both give the same result, so the trained weights are used unchanged.
+# Called for both models; it changes nothing for BERT. Returns the number of
+# Fourier blocks set up (0 for BERT).
 # -----------------------------------------------------------------------------
-def prepare_model(model):
-    """Make FNet's Fourier mixing run in float32 under fp16 autocast.
-
-    FNet token mixing:  Y = Re( FFT_seq( FFT_hidden(X) ) )
-    cuFFT only supports fp16 for power-of-two sizes and FNet's hidden size is 768,
-    so we up-cast the input of every Fourier block. Has no effect in float32 / on CPU.
-    Returns the number of Fourier blocks patched (0 for BERT)."""
-    # to_fp32(): Runs just before a Fourier block: converts its inputs to
-    # float32.
-    def to_fp32(module, args, kwargs):
-        args = tuple(a.float() if torch.is_tensor(a) else a for a in args)
-        kwargs = {k: (v.float() if torch.is_tensor(v) else v) for k, v in kwargs.items()}
-        return args, kwargs
-
-    patched = 0
-    for m in model.modules():
-        if type(m).__name__ == "FNetBasicFourierTransform":
-            m.register_forward_pre_hook(to_fp32, with_kwargs=True)
-            patched += 1
-    return patched
-
-
-# -----------------------------------------------------------------------------
-# use_amp_for()
-# True when mixed precision (faster 16-bit maths) should be used: only on a
-# GPU, and only if USE_MIXED_PRECISION is on in config.py.
-# -----------------------------------------------------------------------------
-def use_amp_for(device) -> bool:
-    return C.USE_MIXED_PRECISION and device.type == "cuda"
-
-
-# -----------------------------------------------------------------------------
-# use_dft_matmul()
-# Optional speed-up for FNet on GPUs: replaces the FFT in every Fourier block
-# with the same transform written as matrix multiplications, which run in fast
-# 16-bit precision (the FFT has to fall back to 32-bit). The maths is identical:
-#     Re(FFT_seq(FFT_hidden(X))) = C_seq X C_hid - S_seq X S_hid
-# where C and S are fixed cosine and sine tables, so the trained weights are
-# used unchanged. The FNet paper uses the same trick on TPUs for short inputs.
-# Call it INSTEAD of prepare_model() for FNet. Returns the blocks changed.
-# -----------------------------------------------------------------------------
-def use_dft_matmul(model) -> int:
+def prepare_model(model, mode: str | None = None) -> int:
+    mode = mode or C.FNET_FOURIER
+    assert mode in ("auto", "fft", "matmul"), f"unknown FNET_FOURIER mode: {mode}"
     tables = {}
 
     # dft_tables(): the cos/sin tables for one length, built once in float64 so
@@ -204,21 +170,43 @@ def use_dft_matmul(model) -> int:
             tables[key] = both.float().to(device)
         return tables[key]
 
-    # dft_real(): Re(2-D DFT) of a real (batch, seq, hidden) tensor using two
-    # matrix multiplications; the 1/64 scaling is undone in float32.
-    def dft_real(x):
+    # fourier_matmul(): Re(2-D DFT) of a (batch, seq, hidden) tensor with two
+    # matrix multiplications, Re(FFT(X)) = C X C - S X S; the 1/64 scaling is
+    # undone in float32.
+    def fourier_matmul(x):
         n, d = x.shape[-2], x.shape[-1]
         z = torch.matmul(x, dft_tables(d, x.device, True))                # (b, n, 2d) = [X C, X S]
         z = torch.cat([z[..., :d], z[..., d:]], dim=-2)                   # (b, 2n, d)
         y = torch.matmul(dft_tables(n, x.device, False), z)               # C X C - S X S, 1/64 size
         return y.float() * 64
 
+    # fourier_fft(): the original FFT, with the input in float32.
+    def fourier_fft(x):
+        return torch.fft.fftn(x.float(), dim=(1, 2))
+
+    # fourier_auto(): picks the faster method for this device and input length.
+    def fourier_auto(x):
+        if x.is_cuda and x.shape[-2] <= C.FNET_MATMUL_MAX_TOKENS:
+            return fourier_matmul(x)
+        return fourier_fft(x)
+
+    method = {"auto": fourier_auto, "fft": fourier_fft, "matmul": fourier_matmul}[mode]
     changed = 0
     for m in model.modules():
         if type(m).__name__ == "FNetBasicFourierTransform":
-            m.fourier_transform = dft_real   # forward() then takes .real of a real tensor = itself
+            m._forward_pre_hooks.clear()     # remove the float32 hook of older versions
+            m.fourier_transform = method     # forward() keeps .real of the result
             changed += 1
     return changed
+
+
+# -----------------------------------------------------------------------------
+# use_amp_for()
+# True when mixed precision (faster 16-bit maths) should be used: only on a
+# GPU, and only if USE_MIXED_PRECISION is on in config.py.
+# -----------------------------------------------------------------------------
+def use_amp_for(device) -> bool:
+    return C.USE_MIXED_PRECISION and device.type == "cuda"
 
 
 # -----------------------------------------------------------------------------

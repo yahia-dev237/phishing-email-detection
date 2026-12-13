@@ -2,9 +2,9 @@
 Extra experiment: can FNet be made faster on the GPU without retraining?
 
 FNet's Fourier step normally runs as an FFT. On this GPU the FFT cannot run in
-16-bit for size 768, so it falls back to 32-bit (common.prepare_model). The same
+16-bit for size 768, so it falls back to 32-bit (common.prepare_model, mode "fft"). The same
 transform can be written as matrix multiplications that run in 16-bit
-(common.use_dft_matmul). This script:
+(mode "matmul"). This script:
 
   1. checks the matrix version on the full labelled test set (same weights),
   2. times three versions under identical conditions:
@@ -32,7 +32,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C  # noqa: E402
 from common import (PhishingDetector, compute_metrics, encode, get_device,  # noqa: E402
-                    load_split, model_inputs, set_seed, use_dft_matmul)
+                    load_split, model_inputs, prepare_model, set_seed)
 
 VARIANTS = {
     "bert": "BERT (self-attention)",
@@ -54,16 +54,13 @@ def sync(device):
 
 # -----------------------------------------------------------------------------
 # load_variant()
-# Loads the trained model for one variant. For "fnet_matmul" the 32-bit FFT
-# hooks are removed and the FFT is replaced by the matrix version.
+# Loads the trained model for one variant, forcing FNet's Fourier method
+# (FFT or matrix) instead of the automatic choice.
 # -----------------------------------------------------------------------------
 def load_variant(name, device):
     det = PhishingDetector("bert" if name == "bert" else "fnet", device)
-    if name == "fnet_matmul":
-        for m in det.model.modules():
-            if type(m).__name__ == "FNetBasicFourierTransform":
-                m._forward_pre_hooks.clear()
-        use_dft_matmul(det.model)
+    if name != "bert":
+        prepare_model(det.model, mode="fft" if name == "fnet_fft" else "matmul")
     return det
 
 

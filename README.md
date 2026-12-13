@@ -200,6 +200,41 @@ Findings:
 
 Outputs: `results/comparison/fourier_experiment.json`, `fourier_speed.csv`, `fourier_speed.png`.
 
+**Choosing the method:** `config.py` has `FNET_FOURIER = "auto"` (default): the matrix version on a GPU for inputs up to
+`FNET_MATMUL_MAX_TOKENS = 512` tokens, the FFT on a CPU or for longer inputs. `"fft"` or `"matmul"` force one method.
+All three give the same predictions, so the trained model is used unchanged.
+
+### Long inputs (up to 4,096 tokens)
+
+`src/long_input_speed.py`. The trained models only accept 512 tokens, so this builds the same architectures with a
+4,096-token position table and random weights; speed and memory depend only on the model's shape, not on the weight
+values. No accuracy is measured. Same GPU, fp16, the train.py optimizer, batch 2 (training) / 4 (prediction) for every
+version, so the longest inputs fit. Times are per email (lower is faster).
+
+**Safety note:** a first attempt froze the whole PC twice. BERT's attention memory grows with the square of the
+length: one training step at 4,096 tokens needs about 29 GB, almost twice the GPU's 16 GB. On Windows the overflow
+spilled into the PC's main memory instead of stopping with an error. The final run therefore skips BERT at 4,096
+tokens, caps PyTorch at 70% of GPU memory (so too-large runs stop with a clean out-of-memory error) and runs FNet first.
+
+| Tokens | BERT train | FNet (FFT) train | BERT predict | FNet (FFT) predict | BERT memory | FNet (FFT) memory |
+|---|---|---|---|---|---|---|
+| 256 | 34.8 ms | **27.4 ms** | 3.5 ms | **3.0 ms** | 2.3 GB | **1.8 GB** |
+| 512 | 49.9 ms | **35.0 ms** | 9.7 ms | **7.2 ms** | 2.8 GB | **2.0 GB** |
+| 1,024 | 98.9 ms | **56.1 ms** | 28.7 ms | **17.0 ms** | 5.2 GB | **2.7 GB** |
+| 2,048 | out of memory (over 11 GB) | **101.2 ms** | - | **35.0 ms** | > 11 GB | **4.1 GB** |
+| 4,096 | not run (~29 GB needed) | **190.4 ms** | - | **69.4 ms** | ~29 GB (estimated) | **7.0 GB** |
+
+The matrix version was within a few percent of the FFT up to 2,048 tokens and slower at 4,096 (205.5 ms train,
+80.6 ms predict), which is why "auto" uses the FFT for long inputs.
+
+Findings:
+- **FNet's advantage grows with length:** 1.4x faster training than BERT at 512 tokens and 1.8x at 1,024 (prediction 1.3x and 1.7x).
+- **BERT cannot process 2,048 or 4,096 tokens on this 16 GB GPU,** even with only 2 emails per batch. FNet handles 4,096 tokens with 7 GB, because its memory grows in step with the length, not with its square.
+- FNet's time roughly doubles when the length doubles (close to linear), BERT's grows faster.
+- With these small batches FNet is faster even at 256 tokens; with the real batch sizes (16 / 64, table above) the two were level at 256 tokens. The GPU is not fully busy with small batches, so the cheaper mixing step shows more.
+
+Outputs: `results/comparison/long_input_speed.csv`, `long_input_speed.png`.
+
 ## Extra test: the dataset of Alhuzali et al. (2025)
 
 `src/test_paper_dataset.py` (notebook 07) tests the trained models on the dataset of *"In-Depth Analysis of Phishing
