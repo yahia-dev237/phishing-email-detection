@@ -1,0 +1,4 @@
+variant,version,tokens,train_batch,infer_batch,status,train_ms_per_email,infer_ms_per_email,peak_train_memory_mb
+fnet_fft,"FNet, FFT in 32-bit (as trained)",2048,1,4,ok,117.35429999998814,34.51586250000105,2692.4033203125
+fnet_matmul,"FNet, matrix DFT in 16-bit",2048,1,4,ok,120.08370000000923,32.35345000001644,2954.4033203125
+bert,BERT (self-attention),2048,1,4,ok,301.5171500001088,103.94903750002982,8003.2568359375

@@ -233,6 +233,21 @@ Findings:
 - FNet's time roughly doubles when the length doubles (close to linear), BERT's grows faster.
 - With these small batches FNet is faster even at 256 tokens; with the real batch sizes (16 / 64, table above) the two were level at 256 tokens. The GPU is not fully busy with small batches, so the cheaper mixing step shows more.
 
+**BERT at 2,048 tokens with 1 email per training step.** With 2 emails per step BERT needs about 15 GB at 2,048
+tokens (estimated from its 256-1,024 measurements), so raising the memory cap would not help and would risk freezing the
+PC again. With 1 email per step it needs about 8 GB, under the 70% cap, so all three versions were measured again at
+2,048 tokens with training batch 1 (prediction batch 4):
+
+| Version (2,048 tokens, batch 1) | Train (ms/email) | Predict (ms/email) | GPU memory |
+|---|---|---|---|
+| BERT | 301.5 | 103.9 | 8.0 GB |
+| FNet, FFT | **117.4** | 34.5 | **2.7 GB** |
+| FNet, matrix version | 120.1 | **32.4** | 3.0 GB |
+
+At 2,048 tokens FNet trains **2.6x faster** than BERT, predicts **3.0x faster** and uses **3x less memory**. FNet's lead
+keeps growing with length: 1.4x (512), 1.8x (1,024), 2.6x (2,048) for training. BERT at 4,096 tokens would need about
+29 GB even with 1 email per step, so it cannot run on this GPU at all.
+
 Outputs: `results/comparison/long_input_speed.csv`, `long_input_speed.png`.
 
 ## Extra test: the dataset of Alhuzali et al. (2025)
