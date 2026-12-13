@@ -11,6 +11,10 @@ as **Phishing** or **Legitimate**, compares them, and serves them in a web app.
 | Tokenizer | WordPiece | SentencePiece |
 | Paper | Devlin et al., NAACL 2019 | Lee-Thorp et al., NAACL 2022 |
 
+**Project report:** [PDF](Project_Report_BERT_vs_FNet.pdf) (opens on GitHub) · [Word](Project_Report_BERT_vs_FNet.docx)
+
+**Live demo:** https://phishing-bert-vs-fnet.streamlit.app/
+
 ## Notebooks (recommended way to run it)
 
 Open the folder in VS Code, select the **`.venv-gpu`** kernel (top right of a notebook) and run the
