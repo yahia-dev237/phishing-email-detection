@@ -1,0 +1,10 @@
+# Dependencies for the hosted web app (Streamlit Community Cloud, CPU only).
+# Local training uses the requirements.txt in the project root instead.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
+transformers==5.27.1
+sentencepiece
+numpy
+pandas
+scikit-learn
+streamlit==1.68.0

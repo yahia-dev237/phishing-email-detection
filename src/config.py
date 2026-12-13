@@ -50,11 +50,15 @@ MODEL_REGISTRY = {
     "bert": {
         "checkpoint": "bert-base-uncased",
         "display_name": "BERT-base (self-attention)",
+        # trained copy on Hugging Face, used by the hosted web app when models/ is absent
+        "hub_repo": "YahiaMahrous/phishing-bert",
     },
     # Fourier-mixing Transformer encoder (Lee-Thorp et al., NAACL 2022)
     "fnet": {
         "checkpoint": "google/fnet-base",
         "display_name": "FNet-base (Fourier mixing)",
+        # trained copy on Hugging Face, used by the hosted web app when models/ is absent
+        "hub_repo": "YahiaMahrous/phishing-fnet",
     },
 }
 # Both models use fp16 mixed precision on CUDA. cuFFT cannot do half-precision

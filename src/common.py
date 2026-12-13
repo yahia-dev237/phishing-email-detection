@@ -253,15 +253,21 @@ def predict_loader(model, loader, device, use_amp=False):
 # -----------------------------------------------------------------------------
 class PhishingDetector:
     # __init__(): Load the trained model and its tokenizer from
-    # models/<model>/best, apply the FNet fix and switch to evaluation mode.
+    # models/<model>/best (or from Hugging Face if that folder is missing),
+    # apply the FNet fix and switch to evaluation mode.
     def __init__(self, model_key: str, device: torch.device | None = None):
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
         self.model_key = model_key
         self.path = C.MODELS_DIR / model_key / "best"
         if not self.path.exists():
-            raise FileNotFoundError(
-                f"No trained model at {self.path}. Run: python src/train.py --model {model_key}")
+            # No local copy (e.g. the hosted web app): download the trained model
+            # from Hugging Face instead.
+            hub_repo = C.MODEL_REGISTRY[model_key].get("hub_repo")
+            if not hub_repo:
+                raise FileNotFoundError(
+                    f"No trained model at {self.path}. Run: python src/train.py --model {model_key}")
+            self.path = hub_repo
         self.device = device or get_device()
         self.tokenizer = AutoTokenizer.from_pretrained(self.path)
         self.model = AutoModelForSequenceClassification.from_pretrained(self.path).to(self.device)

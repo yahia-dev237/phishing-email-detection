@@ -44,7 +44,9 @@ def get_detector(key: str):
 
 
 def available_models():
-    return [k for k in C.MODEL_REGISTRY if (C.MODELS_DIR / k / "best").exists()]
+    # A model is usable if it is trained locally or published on Hugging Face.
+    return [k for k, v in C.MODEL_REGISTRY.items()
+            if (C.MODELS_DIR / k / "best").exists() or v.get("hub_repo")]
 
 
 def show_result(name: str, r: dict):
@@ -108,7 +110,8 @@ with tab_detect:
             if a["is_phishing"] != b["is_phishing"]:
                 st.warning("The two models disagree on this email — treat it as suspicious.")
 
-    st.caption("Input is processed locally for prediction only and is not stored.")
+    st.caption("Your email is used only for this prediction and is not stored. "
+               "This is a university demo: avoid pasting real confidential emails.")
 
 with tab_compare:
     table = C.RESULTS_DIR / "comparison" / "comparison.csv"
