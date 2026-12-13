@@ -1,0 +1,3 @@
+# Same look for every visitor of the web app (local and hosted)
+[theme]
+base = "dark"
