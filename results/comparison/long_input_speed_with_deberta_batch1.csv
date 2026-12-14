@@ -1,0 +1,13 @@
+variant,version,tokens,train_batch,infer_batch,status,train_ms_per_email,infer_ms_per_email,peak_train_memory_mb
+fnet_fft,"FNet, FFT in 32-bit (as trained)",1024,1,4,ok,69.80724999993981,15.929200000016408,1996.14404296875
+fnet_fft,"FNet, FFT in 32-bit (as trained)",2048,1,4,ok,111.92015000005995,32.91028750004443,2687.4033203125
+fnet_fft,"FNet, FFT in 32-bit (as trained)",4096,1,4,ok,202.3681000000579,65.36141249995353,4114.6845703125
+fnet_matmul,"FNet, matrix DFT in 16-bit",1024,1,4,ok,79.18825000001561,15.381387500042365,2098.39404296875
+fnet_matmul,"FNet, matrix DFT in 16-bit",2048,1,4,ok,118.80534999977499,32.49812500001781,2959.1533203125
+fnet_matmul,"FNet, matrix DFT in 16-bit",4096,1,4,ok,225.10099999976774,77.84867500004111,5088.4345703125
+deberta,DeBERTa-v3-xsmall (disentangled attention),1024,1,4,ok,204.22560000019985,23.205212500045036,2173.67529296875
+deberta,DeBERTa-v3-xsmall (disentangled attention),2048,1,4,ok,890.6758499999796,114.67108750002808,4843.72607421875
+deberta,DeBERTa-v3-xsmall (disentangled attention),4096,1,4,"not run: needs about 14 GB, over the 70% cap",,,
+bert,BERT (self-attention),1024,1,4,ok,133.1654000000526,28.500737499996376,3480.32861328125
+bert,BERT (self-attention),2048,1,4,ok,304.8588999997719,99.31972500004349,8004.3818359375
+bert,BERT (self-attention),4096,1,4,not run: attention needs ~29 GB (GPU has 16 GB); froze the PC,,,
