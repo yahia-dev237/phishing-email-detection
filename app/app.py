@@ -78,6 +78,23 @@ def short_name(display_name: str) -> str:
     return "LogReg" if name.startswith("Logistic") else name.split("-")[0]
 
 
+def readable_results(df):
+    # Make the results table easy to read: short model names, "GPU" / "CPU" instead
+    # of PyTorch's device names ("cuda" is PyTorch's name for any GPU, also AMD's),
+    # metrics to 4 decimals, times and sizes rounded, "-" where nothing applies.
+    out = df.copy()
+    out["Model"] = out["Model"].map(short_name)
+    out["Device"] = out["Device"].map(lambda d: "GPU" if str(d).startswith("cuda") else "CPU")
+    for c in ["Accuracy", "Precision", "Recall", "F1", "Macro-F1", "ROC-AUC"]:
+        out[c] = out[c].round(4)
+    for c in ["Params (M)", "Train time (min)", "Avg epoch (min)", "Inference (ms/email)"]:
+        out[c] = out[c].round(2)
+    out["Throughput (emails/s)"] = out["Throughput (emails/s)"].round(0).astype("Int64")
+    out["Peak GPU mem (MB)"] = out["Peak GPU mem (MB)"].map(
+        lambda v: "-" if pd.isna(v) else f"{v:,.0f}")
+    return out
+
+
 def readable_pairs(df):
     # Make the McNemar table fit the page: short model names, p-values that can be
     # read ("< 0.001" instead of 3e-77) and Yes / No instead of True / False.
@@ -145,7 +162,7 @@ with tab_compare:
     table = C.RESULTS_DIR / "comparison" / "comparison.csv"
     if table.exists():
         st.markdown("**Results on the independent labelled test set (15%)**")
-        st.dataframe(pd.read_csv(table), hide_index=True, width="stretch")
+        st.dataframe(readable_results(pd.read_csv(table)), hide_index=True, width="stretch")
         for img in ["metrics_bar.png", "confusion_matrices.png", "efficiency.png"]:
             p = C.RESULTS_DIR / "comparison" / img
             if p.exists():
