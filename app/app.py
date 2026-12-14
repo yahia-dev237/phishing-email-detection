@@ -72,6 +72,24 @@ def show_result(name: str, r: dict, compact: bool = False):
     st.progress(r["prob_phishing"], text="Phishing probability")
 
 
+def short_name(display_name: str) -> str:
+    # "BERT-base (self-attention)" -> "BERT", "Logistic regression (TF-IDF)" -> "LogReg"
+    name = display_name.split(" (")[0]
+    return "LogReg" if name.startswith("Logistic") else name.split("-")[0]
+
+
+def readable_pairs(df):
+    # Make the McNemar table fit the page: short model names, p-values that can be
+    # read ("< 0.001" instead of 3e-77) and Yes / No instead of True / False.
+    out = df.copy()
+    out["Model A"] = out["Model A"].map(short_name)
+    out["Model B"] = out["Model B"].map(short_name)
+    out["p-value"] = out["McNemar p-value"].map(
+        lambda v: "< 0.001" if v < 0.001 else (f"{v:.4f}" if v < 0.01 else f"{v:.3f}"))
+    out["Real difference?"] = out["Significant (p<0.05)"].map(lambda v: "Yes" if v else "No")
+    return out[["Model A", "Model B", "Only A correct", "Only B correct", "p-value", "Real difference?"]]
+
+
 models = available_models()
 st.title("🛡️ Phishing Email Detector")
 st.caption("Fine-tuned Transformer encoders: BERT (self-attention), FNet (Fourier mixing) "
@@ -136,6 +154,6 @@ with tab_compare:
         if pairs.exists():
             st.markdown("**Is the difference real? Exact McNemar test for every pair of models** "
                         "(p < 0.05: unlikely to be chance)")
-            st.dataframe(pd.read_csv(pairs), hide_index=True, width="stretch")
+            st.dataframe(readable_pairs(pd.read_csv(pairs)), hide_index=True, width="stretch")
     else:
         st.info("Run `python src/evaluate.py` for both models, then `python src/compare.py`.")
