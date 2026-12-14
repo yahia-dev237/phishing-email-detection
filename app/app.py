@@ -48,15 +48,27 @@ def available_models():
             if (C.MODELS_DIR / k / "best").exists() or v.get("hub_repo")]
 
 
-def show_result(name: str, r: dict):
-    st.subheader(name)
+def show_result(name: str, r: dict, compact: bool = False):
+    # Show one model's prediction. compact=True is used for the side-by-side view,
+    # where each column is narrow: a short heading and one line of probabilities
+    # instead of two large metric boxes (which would cut "100.00%" short).
+    if compact:
+        short, _, method = name.partition(" (")
+        st.markdown(f"#### {short.split('-')[0]}")
+        st.caption(method.rstrip(")") or name)
+    else:
+        st.subheader(name)
     if r["is_phishing"]:
         st.error(f"**Classification: PHISHING** — {r['prob_phishing']:.1%} confidence")
     else:
         st.success(f"**Classification: LEGITIMATE** — {r['prob_legitimate']:.1%} confidence")
-    c1, c2 = st.columns(2)
-    c1.metric("P(Phishing)", f"{r['prob_phishing']:.2%}")
-    c2.metric("P(Legitimate)", f"{r['prob_legitimate']:.2%}")
+    if compact:
+        st.markdown(f"P(Phishing) **{r['prob_phishing']:.2%}**  \n"
+                    f"P(Legitimate) **{r['prob_legitimate']:.2%}**")
+    else:
+        c1, c2 = st.columns(2)
+        c1.metric("P(Phishing)", f"{r['prob_phishing']:.2%}")
+        c2.metric("P(Legitimate)", f"{r['prob_legitimate']:.2%}")
     st.progress(r["prob_phishing"], text="Phishing probability")
 
 
@@ -94,7 +106,7 @@ with tab_detect:
         for col, k in zip(cols, keys):
             with col:
                 results[k] = get_detector(k).predict(subject, body)
-                show_result(labels[k], results[k])
+                show_result(labels[k], results[k], compact=len(keys) > 1)
 
         if any(r["is_phishing"] for r in results.values()):
             st.error(
