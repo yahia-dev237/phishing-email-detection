@@ -162,7 +162,12 @@ with tab_compare:
     table = C.RESULTS_DIR / "comparison" / "comparison.csv"
     if table.exists():
         st.markdown("**Results on the independent labelled test set (15%)**")
-        st.dataframe(readable_results(pd.read_csv(table)), hide_index=True, width="stretch")
+        fmt = {c: st.column_config.NumberColumn(format="%.4f") for c in
+               ["Accuracy", "Precision", "Recall", "F1", "Macro-F1", "ROC-AUC"]}
+        fmt.update({c: st.column_config.NumberColumn(format="%.2f") for c in
+                    ["Params (M)", "Train time (min)", "Avg epoch (min)", "Inference (ms/email)"]})
+        st.dataframe(readable_results(pd.read_csv(table)), hide_index=True, width="stretch",
+                     column_config=fmt)
         for img in ["metrics_bar.png", "confusion_matrices.png", "efficiency.png"]:
             p = C.RESULTS_DIR / "comparison" / img
             if p.exists():
