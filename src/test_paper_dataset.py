@@ -33,7 +33,8 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C  # noqa: E402
-from common import (PhishingDetector, compute_metrics, get_device, make_loader,  # noqa: E402
+from baselines import load_detector  # noqa: E402
+from common import (compute_metrics, get_device, make_loader,  # noqa: E402
                     predict_loader, use_amp_for)
 from data_prep import clean_text, dedup_key  # noqa: E402
 
@@ -121,13 +122,21 @@ def sample(df: pd.DataFrame, n: int) -> pd.DataFrame:
 # Tests one model on one set of emails: an untimed warm-up batch, then timed
 # predictions for all emails, then the metrics.
 # -----------------------------------------------------------------------------
-def run(det: PhishingDetector, df: pd.DataFrame, device) -> dict:
-    loader = make_loader(df, det.tokenizer, C.EVAL_BATCH_SIZE, shuffle=False)
-    predict_loader(det.model, make_loader(df.head(64), det.tokenizer, 64, False), device,
-                   use_amp_for(device))  # warm-up, not timed
-    t0 = time.perf_counter()
-    y, pred, prob, _ = predict_loader(det.model, loader, device, use_amp_for(device))
-    seconds = time.perf_counter() - t0
+def run(det, df: pd.DataFrame, device) -> dict:
+    device = det.device
+    if hasattr(det, "predict_df"):           # logistic regression (CPU, whole table)
+        det.predict_df(df.head(64))          # warm-up, not timed
+        t0 = time.perf_counter()
+        pred, prob = det.predict_df(df)
+        seconds = time.perf_counter() - t0
+        y = df["label"].values
+    else:
+        loader = make_loader(df, det.tokenizer, C.EVAL_BATCH_SIZE, shuffle=False)
+        predict_loader(det.model, make_loader(df.head(64), det.tokenizer, 64, False), device,
+                       use_amp_for(device))  # warm-up, not timed
+        t0 = time.perf_counter()
+        y, pred, prob, _ = predict_loader(det.model, loader, device, use_amp_for(device))
+        seconds = time.perf_counter() - t0
     m = compute_metrics(y, pred, prob)
     m.update({"emails": int(len(df)), "total_sec": seconds,
               "ms_per_email": 1000 * seconds / len(df), "emails_per_sec": len(df) / seconds})
@@ -141,7 +150,7 @@ def run(det: PhishingDetector, df: pd.DataFrame, device) -> dict:
 # both models (subject+body, body only, and the 2k validation set) -> save
 # tables to results/paper_dataset/.
 # -----------------------------------------------------------------------------
-def run_paper_test(n: int = 10_000, verbose: bool = True) -> dict:
+def run_paper_test(n: int = 10_000, verbose: bool = True, models: list[str] | None = None) -> dict:
     """Runs the whole experiment; returns {"table", "per_source", "info"} and saves results/paper_dataset/."""
     log = print if verbose else (lambda *a, **k: None)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -167,8 +176,10 @@ def run_paper_test(n: int = 10_000, verbose: bool = True) -> dict:
     body_only = test.assign(subject="")
     device = get_device()
     rows, per_source = [], {}
-    for key, spec in C.MODEL_REGISTRY.items():
-        det = PhishingDetector(key, device)
+    models = models or list(C.ALL_MODELS)
+    for key in models:
+        spec = C.ALL_MODELS[key]
+        det = load_detector(key, device)
         for setting, df in [("subject + body", test), ("body only (paper setting)", body_only),
                             ("2k validation set (body only)", val)]:
             m = run(det, df, device)
@@ -190,8 +201,24 @@ def run_paper_test(n: int = 10_000, verbose: bool = True) -> dict:
             torch.cuda.empty_cache()
 
     table = pd.DataFrame(rows)
+    per_source_df = pd.DataFrame(per_source)
+    if set(models) != set(C.ALL_MODELS):
+        # Only some models were run: keep the saved rows of the others.
+        old = OUT_DIR / "results.csv"
+        if old.exists():
+            prev = pd.read_csv(old)
+            table = pd.concat([prev[~prev["Model"].isin(table["Model"])], table], ignore_index=True)
+        old_src = OUT_DIR / "accuracy_per_source.csv"
+        if old_src.exists():
+            prev = pd.read_csv(old_src, index_col=0)
+            per_source_df = pd.concat([prev.drop(columns=per_source_df.columns, errors="ignore"),
+                                       per_source_df], axis=1)
+    order = [C.ALL_MODELS[k]["display_name"] for k in C.ALL_MODELS]
+    table = table.sort_values("Model", key=lambda s: s.map(order.index), kind="stable").reset_index(drop=True)
+    per_source_df = per_source_df[[c for c in order if c in per_source_df.columns]]
+    per_source = per_source_df
     table.to_csv(OUT_DIR / "results.csv", index=False)
-    pd.DataFrame(per_source).to_csv(OUT_DIR / "accuracy_per_source.csv")
+    per_source_df.to_csv(OUT_DIR / "accuracy_per_source.csv")
     info["gpu"] = torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu"
     info["paper_reported_bert_merged"] = PAPER_BERT
     with open(OUT_DIR / "info.json", "w", encoding="utf-8") as f:
@@ -208,7 +235,10 @@ def run_paper_test(n: int = 10_000, verbose: bool = True) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=10_000)
-    run_paper_test(ap.parse_args().n)
+    ap.add_argument("--models", nargs="+", choices=list(C.ALL_MODELS), default=None,
+                    help="only these models (the others' saved rows are kept)")
+    a = ap.parse_args()
+    run_paper_test(a.n, models=a.models)
 
 
 if __name__ == "__main__":

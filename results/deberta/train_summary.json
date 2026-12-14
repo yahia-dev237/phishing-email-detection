@@ -1,0 +1,57 @@
+{
+  "model": "deberta",
+  "display_name": "DeBERTa-v3-xsmall (disentangled attention)",
+  "checkpoint": "microsoft/deberta-v3-xsmall",
+  "from_scratch": false,
+  "device": "cuda",
+  "mixed_precision": true,
+  "parameters": 70830722,
+  "train_rows": 141632,
+  "val_rows": 30350,
+  "hyperparameters": {
+    "epochs": 3,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "max_length": 256,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "grad_accum_steps": 1,
+    "seed": 42
+  },
+  "best_val_f1": 0.9932441748242107,
+  "total_train_time_sec": 5218.772319999999,
+  "avg_epoch_time_sec": 1668.9627726000006,
+  "peak_gpu_memory_mb": 3182.14990234375,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.10225523022612627,
+      "val_loss": 0.041431289736666335,
+      "epoch_time_sec": 1670.1097046000004,
+      "val_accuracy": 0.9897858319604613,
+      "val_precision": 0.9913733609385783,
+      "val_recall": 0.9872852233676976,
+      "val_f1": 0.9893250688705234
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.027740478270630635,
+      "val_loss": 0.03000888436646055,
+      "epoch_time_sec": 1668.4219276000013,
+      "val_accuracy": 0.9922899505766063,
+      "val_precision": 0.9951577199778638,
+      "val_recall": 0.9887285223367698,
+      "val_f1": 0.99193270357857
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.012126455209554096,
+      "val_loss": 0.03235645505711298,
+      "epoch_time_sec": 1668.3566855999998,
+      "val_accuracy": 0.9935420098846788,
+      "val_precision": 0.9962660766145761,
+      "val_recall": 0.9902405498281787,
+      "val_f1": 0.9932441748242107
+    }
+  ]
+}

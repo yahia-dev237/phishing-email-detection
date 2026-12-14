@@ -3,6 +3,7 @@ Step 5: evaluate a trained model on the independent, LABELLED test set.
 
     python src/evaluate.py --model bert
     python src/evaluate.py --model fnet
+    python src/evaluate.py --model cnn       (also: dnn, logreg - see src/baselines.py)
 
 Outputs (results/<model>/):
     test_metrics.json        accuracy, precision, recall, F1 (phishing = positive), ROC-AUC,
@@ -20,7 +21,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C  # noqa: E402
-from common import (PhishingDetector, compute_metrics, get_device, load_split,  # noqa: E402
+from common import (compute_metrics, get_device, load_split,  # noqa: E402
                     make_loader, predict_loader, use_amp_for)
 
 
@@ -56,14 +57,24 @@ def plot_confusion(cm, title, out_path):
 # -----------------------------------------------------------------------------
 def evaluate_model(model_key: str, max_test: int | None = None, verbose: bool = True) -> dict:
     """Evaluate models/<model>/best on the labelled test set; returns the metrics dict."""
-    device = get_device()
-    spec = C.MODEL_REGISTRY[model_key]
-    use_amp = use_amp_for(device)
-    det = PhishingDetector(model_key, device)
-    test_df = load_split("test", max_test)
-    loader = make_loader(test_df, det.tokenizer, C.EVAL_BATCH_SIZE, shuffle=False)
+    import time
+    from baselines import load_detector
 
-    y, pred, prob, seconds = predict_loader(det.model, loader, device, use_amp)
+    device = get_device()
+    spec = C.ALL_MODELS[model_key]
+    det = load_detector(model_key, device)
+    device = det.device                      # logistic regression runs on the CPU
+    use_amp = use_amp_for(device)
+    test_df = load_split("test", max_test)
+
+    if hasattr(det, "predict_df"):           # logistic regression: whole table at once
+        start = time.perf_counter()
+        pred, prob = det.predict_df(test_df)
+        seconds = time.perf_counter() - start
+        y = test_df["label"].values
+    else:                                    # BERT, FNet, CNN, DNN: same batched loop
+        loader = make_loader(test_df, det.tokenizer, C.EVAL_BATCH_SIZE, shuffle=False)
+        y, pred, prob, seconds = predict_loader(det.model, loader, device, use_amp)
     metrics = compute_metrics(y, pred, prob)
     metrics.update({
         "model": model_key,
@@ -111,7 +122,7 @@ def main():
     matplotlib.use("Agg")
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", required=True, choices=list(C.MODEL_REGISTRY))
+    ap.add_argument("--model", required=True, choices=list(C.ALL_MODELS))
     ap.add_argument("--max_test", type=int, default=None, help="limit test rows (debug only)")
     args = ap.parse_args()
     evaluate_model(args.model, args.max_test)

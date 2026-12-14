@@ -20,7 +20,7 @@
   "display_name": "BERT-base (self-attention)",
   "test_rows": 30350,
   "device": "cuda",
-  "inference_total_sec": 125.20289269999921,
-  "inference_ms_per_email": 4.125301242174603,
-  "throughput_emails_per_sec": 242.406539861041
+  "inference_total_sec": 129.5754659999984,
+  "inference_ms_per_email": 4.26937285008232,
+  "throughput_emails_per_sec": 234.22643913162057
 }

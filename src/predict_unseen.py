@@ -17,7 +17,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C  # noqa: E402
-from common import PhishingDetector, get_device  # noqa: E402
+from baselines import load_detector  # noqa: E402
+from common import get_device  # noqa: E402
 
 
 DEFAULT_CSV = C.DATA_DIR / "unseen" / "unseen_emails.csv"
@@ -34,9 +35,9 @@ def predict_emails(csv=DEFAULT_CSV, verbose: bool = True) -> pd.DataFrame:
     emails = pd.read_csv(csv, keep_default_na=False)
     device = get_device()
     out = emails.copy()
-    for key in C.MODEL_REGISTRY:
+    for key in C.ALL_MODELS:
         try:
-            det = PhishingDetector(key, device)
+            det = load_detector(key, device)
         except FileNotFoundError as e:
             print(f"[skip] {e}")
             continue
@@ -45,8 +46,10 @@ def predict_emails(csv=DEFAULT_CSV, verbose: bool = True) -> pd.DataFrame:
         out[f"{key}_p_phishing"] = [round(r["prob_phishing"], 4) for r in res]
 
     pred_cols = [c for c in out.columns if c.endswith("_prediction")]
-    if len(pred_cols) == 2:
-        out["models_agree"] = out[pred_cols[0]] == out[pred_cols[1]]
+    if {"bert_prediction", "fnet_prediction"} <= set(pred_cols):
+        out["models_agree"] = out["bert_prediction"] == out["fnet_prediction"]   # BERT vs FNet
+    if len(pred_cols) > 2:
+        out["all_models_agree"] = out[pred_cols].nunique(axis=1) == 1
 
     dest = C.RESULTS_DIR / "unseen_predictions.csv"
     dest.parent.mkdir(parents=True, exist_ok=True)

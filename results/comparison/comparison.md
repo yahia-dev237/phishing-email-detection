@@ -1,4 +1,8 @@
-| Model | Accuracy | Precision | Recall | F1 | Macro-F1 | ROC-AUC | Params (M) | Train time (min) | Avg epoch (min) | Peak GPU mem (MB) | Inference (ms/email) | Throughput (emails/s) | FN (missed phishing) | FP (false alarms) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BERT-base (self-attention) | 0.9945 | 0.9955 | 0.9930 | 0.9942 | 0.9945 | 0.9998 | 109.4838 | 98.9294 | 30.5453 | 4766.0635 | 4.1253 | 242.4065 | 102 | 66 |
-| FNet-base (Fourier mixing) | 0.9931 | 0.9935 | 0.9922 | 0.9928 | 0.9931 | 0.9996 | 82.8626 | 101.6165 | 30.8165 | 4085.6304 | 4.2706 | 234.1615 | 114 | 95 |
+| Model | Accuracy | Precision | Recall | F1 | Macro-F1 | ROC-AUC | Params (M) | Train time (min) | Avg epoch (min) | Peak GPU mem (MB) | Device | Inference (ms/email) | Throughput (emails/s) | FN (missed phishing) | FP (false alarms) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BERT-base (self-attention) | 0.9945 | 0.9955 | 0.9930 | 0.9942 | 0.9945 | 0.9998 | 109.4838 | 98.9294 | 30.5453 | 4766.0635 | cuda | 4.2694 | 234.2264 | 102 | 66 |
+| FNet-base (Fourier mixing) | 0.9931 | 0.9935 | 0.9922 | 0.9928 | 0.9931 | 0.9996 | 82.8626 | 101.6165 | 30.8165 | 4085.6304 | cuda | 4.1826 | 239.0840 | 114 | 95 |
+| DeBERTa-v3-xsmall (disentangled attention) | 0.9941 | 0.9970 | 0.9907 | 0.9938 | 0.9941 | 0.9997 | 70.8307 | 86.9795 | 27.8160 | 3182.1499 | cuda | 2.3461 | 426.2450 | 136 | 43 |
+| CNN (1-D convolutions) | 0.9882 | 0.9864 | 0.9890 | 0.9877 | 0.9882 | 0.9990 | 10.0811 | 11.5193 | 1.6967 | 363.3555 | cuda | 0.3035 | 3295.0833 | 160 | 199 |
+| DNN (fastText-style) | 0.9806 | 0.9782 | 0.9814 | 0.9798 | 0.9806 | 0.9975 | 9.2348 | 9.0511 | 0.9120 | 349.6367 | cuda | 0.1929 | 5184.8955 | 270 | 318 |
+| Logistic regression (TF-IDF) | 0.9914 | 0.9911 | 0.9909 | 0.9910 | 0.9914 | 0.9995 | 0.5000 | 8.3393 | 8.3393 | - | cpu | 0.3671 | 2724.1722 | 132 | 130 |

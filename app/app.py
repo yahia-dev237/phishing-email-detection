@@ -7,10 +7,9 @@ The user enters an email subject and body; the app shows
   * Classification   : Phishing or Legitimate
   * Confidence score : probability of each class
   * Security warning : shown whenever phishing is detected
-Predictions can come from BERT, FNet, or both side by side.
+Predictions can come from BERT, FNet, DeBERTa, or all of them side by side.
 Nothing typed into the app is stored or sent anywhere.
 """
-import json
 import sys
 from pathlib import Path
 
@@ -63,7 +62,8 @@ def show_result(name: str, r: dict):
 
 models = available_models()
 st.title("🛡️ Phishing Email Detector")
-st.caption("Fine-tuned Transformer encoders: BERT (self-attention) vs FNet (Fourier mixing)")
+st.caption("Fine-tuned Transformer encoders: BERT (self-attention), FNet (Fourier mixing) "
+           "and DeBERTa-v3-xsmall (disentangled attention)")
 
 tab_detect, tab_compare = st.tabs(["Analyze an email", "Model comparison"])
 
@@ -74,7 +74,7 @@ with tab_detect:
         st.stop()
 
     labels = {k: C.MODEL_REGISTRY[k]["display_name"] for k in models}
-    options = list(labels.values()) + (["Both (side by side)"] if len(models) > 1 else [])
+    options = list(labels.values()) + (["All (side by side)"] if len(models) > 1 else [])
     choice = st.radio("Model", options, horizontal=True)
 
     def load_example():
@@ -84,11 +84,11 @@ with tab_detect:
     subject = st.text_input("Email subject", key="subject", max_chars=500)
     body = st.text_area("Email body", key="body", height=220, max_chars=20000)
 
-    if st.button("Analyze email", type="primary", use_container_width=True):
+    if st.button("Analyze email", type="primary", width="stretch"):
         if not body.strip() and not subject.strip():
             st.warning("Please enter at least a subject or a body.")
             st.stop()
-        keys = models if choice.startswith("Both") else [k for k, v in labels.items() if v == choice]
+        keys = models if choice.startswith("All") else [k for k, v in labels.items() if v == choice]
         results = {}
         cols = st.columns(len(keys))
         for col, k in zip(cols, keys):
@@ -105,10 +105,8 @@ with tab_detect:
                 "- Report it to your IT/security team, then delete it.")
         else:
             st.info("No phishing detected. Stay cautious: no automatic filter is perfect.")
-        if len(results) == 2:
-            a, b = results.values()
-            if a["is_phishing"] != b["is_phishing"]:
-                st.warning("The two models disagree on this email — treat it as suspicious.")
+        if len({r["is_phishing"] for r in results.values()}) > 1:
+            st.warning("The models disagree on this email — treat it as suspicious.")
 
     st.caption("Your email is used only for this prediction and is not stored. "
                "This is a university demo: avoid pasting real confidential emails.")
@@ -117,13 +115,15 @@ with tab_compare:
     table = C.RESULTS_DIR / "comparison" / "comparison.csv"
     if table.exists():
         st.markdown("**Results on the independent labelled test set (15%)**")
-        st.dataframe(pd.read_csv(table), hide_index=True, use_container_width=True)
+        st.dataframe(pd.read_csv(table), hide_index=True, width="stretch")
         for img in ["metrics_bar.png", "confusion_matrices.png", "efficiency.png"]:
             p = C.RESULTS_DIR / "comparison" / img
             if p.exists():
                 st.image(str(p))
-        sig = C.RESULTS_DIR / "comparison" / "significance.json"
-        if sig.exists():
-            st.json(json.loads(sig.read_text()))
+        pairs = C.RESULTS_DIR / "comparison" / "significance_pairs.csv"
+        if pairs.exists():
+            st.markdown("**Is the difference real? Exact McNemar test for every pair of models** "
+                        "(p < 0.05: unlikely to be chance)")
+            st.dataframe(pd.read_csv(pairs), hide_index=True, width="stretch")
     else:
         st.info("Run `python src/evaluate.py` for both models, then `python src/compare.py`.")

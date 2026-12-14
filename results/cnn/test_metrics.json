@@ -1,0 +1,26 @@
+{
+  "accuracy": 0.988171334431631,
+  "precision": 0.986358650945983,
+  "recall": 0.9890026805966046,
+  "f1": 0.9876788962487558,
+  "f1_macro": 0.9881524095032075,
+  "confusion_matrix": [
+    [
+      15602,
+      199
+    ],
+    [
+      160,
+      14389
+    ]
+  ],
+  "roc_auc": 0.9989928671976895,
+  "report": "              precision    recall  f1-score   support\n\n  Legitimate     0.9898    0.9874    0.9886     15801\n    Phishing     0.9864    0.9890    0.9877     14549\n\n    accuracy                         0.9882     30350\n   macro avg     0.9881    0.9882    0.9882     30350\nweighted avg     0.9882    0.9882    0.9882     30350\n",
+  "model": "cnn",
+  "display_name": "CNN (1-D convolutions)",
+  "test_rows": 30350,
+  "device": "cuda",
+  "inference_total_sec": 9.210692799999379,
+  "inference_ms_per_email": 0.3034824645798807,
+  "throughput_emails_per_sec": 3295.0832971003056
+}

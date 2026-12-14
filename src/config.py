@@ -60,7 +60,52 @@ MODEL_REGISTRY = {
         # trained copy on Hugging Face, used by the hosted web app when models/ is absent
         "hub_repo": "YahiaMahrous/phishing-fnet",
     },
+    # Small, more recent Transformer (He et al., ICLR 2023): disentangled attention and
+    # ELECTRA-style pre-training; 12 layers of width 384 (22M parameters + 49M embeddings).
+    # Fine-tuned with exactly the same script and settings as BERT and FNet.
+    "deberta": {
+        "checkpoint": "microsoft/deberta-v3-xsmall",
+        "display_name": "DeBERTa-v3-xsmall (disentangled attention)",
+        # trained copy on Hugging Face, used by the hosted web app when models/ is absent
+        "hub_repo": "YahiaMahrous/phishing-deberta",
+    },
 }
+# Baselines, trained FROM SCRATCH on the same split (they have no pre-trained version,
+# so they are trained rather than fine-tuned). All three read exactly the same input as
+# BERT: the bert-base-uncased tokens of [CLS] subject [SEP] body [SEP], cut to
+# MAX_LENGTH (256). Only the model changes. Code: src/baselines.py.
+# The two neural baselines use the same epochs, batch size, warm-up schedule, clipping,
+# mixed precision, seed and model selection as BERT and FNet; only the learning rate is
+# 1e-3, because a network trained from scratch needs far larger steps than fine-tuning.
+# (A BiLSTM was tried first and dropped: AMD's fused LSTM kernel does not compile on
+#  Windows for this GPU, and PyTorch's own LSTM needed about 2 hours for 3 epochs.)
+BASELINE_REGISTRY = {
+    # 1-D convolutional network (Kim, 2014): filters over 3, 4 and 5 neighbouring tokens.
+    "cnn": {
+        "display_name": "CNN (1-D convolutions)",
+        "arch": "cnn", "tokenizer": "bert-base-uncased",
+        "embedding_dim": 300, "kernel_sizes": [3, 4, 5], "num_filters": 256, "dropout": 0.5,
+        "learning_rate": 1e-3,
+    },
+    # fastText-style feed-forward network (Joulin et al., 2017): average of the token
+    # embeddings -> one hidden layer. Fastest neural model, ignores word order.
+    "dnn": {
+        "display_name": "DNN (fastText-style)",
+        "arch": "dnn", "tokenizer": "bert-base-uncased",
+        "embedding_dim": 300, "hidden_size": 256, "dropout": 0.3,
+        "learning_rate": 1e-3,
+    },
+    # Logistic regression on TF-IDF of the same tokens (word pieces and pairs of them).
+    # Its regularisation strength C is chosen on the validation set (best F1).
+    "logreg": {
+        "display_name": "Logistic regression (TF-IDF)",
+        "tokenizer": "bert-base-uncased",
+        "ngram_range": (1, 2), "min_df": 2, "max_features": 500_000,
+        "C_grid": [0.3, 1.0, 3.0, 10.0, 30.0, 100.0, 300.0, 1000.0],
+    },
+}
+ALL_MODELS = {**MODEL_REGISTRY, **BASELINE_REGISTRY}
+
 # Both models use fp16 mixed precision on CUDA. cuFFT cannot do half-precision
 # FFTs on non-power-of-two sizes (FNet hidden = 768), so common.prepare_model()
 # makes only FNet's Fourier step compute in float32; everything else is identical.

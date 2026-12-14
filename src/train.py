@@ -57,7 +57,9 @@ def build_model(model_key: str, from_scratch: bool):
         cfg = AutoConfig.from_pretrained(ckpt, **kwargs)
         model = AutoModelForSequenceClassification.from_config(cfg)
     else:
-        model = AutoModelForSequenceClassification.from_pretrained(ckpt, **kwargs)
+        # float32 master weights for every model (some checkpoints, e.g. DeBERTa-v3, are stored
+        # in float16); the fp16 speed-up comes from autocast during training, as for BERT.
+        model = AutoModelForSequenceClassification.from_pretrained(ckpt, dtype=torch.float32, **kwargs)
     return tokenizer, model
 
 

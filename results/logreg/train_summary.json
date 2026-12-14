@@ -1,0 +1,105 @@
+{
+  "model": "logreg",
+  "display_name": "Logistic regression (TF-IDF)",
+  "checkpoint": null,
+  "from_scratch": true,
+  "device": "cpu",
+  "mixed_precision": false,
+  "parameters": 500001,
+  "train_rows": 141632,
+  "val_rows": 30350,
+  "hyperparameters": {
+    "input": "bert-base-uncased tokens, max_length 256",
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_features": 500000,
+    "tfidf_features": 500000,
+    "C_grid": [
+      0.3,
+      1.0,
+      3.0,
+      10.0,
+      30.0,
+      100.0,
+      300.0,
+      1000.0
+    ],
+    "best_C": 1000.0,
+    "solver": "liblinear",
+    "seed": 42
+  },
+  "best_val_f1": 0.9900697522592172,
+  "tokenize_time_sec": 376.39605712890625,
+  "total_train_time_sec": 500.355824428907,
+  "avg_epoch_time_sec": 500.355824428907,
+  "peak_gpu_memory_mb": null,
+  "history": [
+    {
+      "C": 0.3,
+      "fit_time_sec": 5.7537522000002355,
+      "val_accuracy": 0.9788138385502471,
+      "val_precision": 0.9772150161279254,
+      "val_recall": 0.9786254295532646,
+      "val_f1": 0.9779197142955256
+    },
+    {
+      "C": 1.0,
+      "fit_time_sec": 6.712066099998992,
+      "val_accuracy": 0.9839209225700165,
+      "val_precision": 0.9824344723480171,
+      "val_recall": 0.9840549828178694,
+      "val_f1": 0.9832440598818843
+    },
+    {
+      "C": 3.0,
+      "fit_time_sec": 9.168612499999654,
+      "val_accuracy": 0.9872158154859967,
+      "val_precision": 0.9861988464707498,
+      "val_recall": 0.987147766323024,
+      "val_f1": 0.9866730782441437
+    },
+    {
+      "C": 10.0,
+      "fit_time_sec": 11.853961299999355,
+      "val_accuracy": 0.9890609555189457,
+      "val_precision": 0.9883896674910689,
+      "val_recall": 0.9887972508591065,
+      "val_f1": 0.9885934171648457
+    },
+    {
+      "C": 30.0,
+      "fit_time_sec": 11.523261700000148,
+      "val_accuracy": 0.9898846787479407,
+      "val_precision": 0.9891476062916409,
+      "val_recall": 0.9897594501718213,
+      "val_f1": 0.9894534336459514
+    },
+    {
+      "C": 100.0,
+      "fit_time_sec": 14.62151410000115,
+      "val_accuracy": 0.9902800658978583,
+      "val_precision": 0.9896942631398145,
+      "val_recall": 0.9900343642611684,
+      "val_f1": 0.9898642844872015
+    },
+    {
+      "C": 300.0,
+      "fit_time_sec": 14.778006100001221,
+      "val_accuracy": 0.9903459637561779,
+      "val_precision": 0.9896956790547503,
+      "val_recall": 0.9901718213058419,
+      "val_f1": 0.9899336929261002
+    },
+    {
+      "C": 1000.0,
+      "fit_time_sec": 17.942755000000034,
+      "val_accuracy": 0.9904777594728171,
+      "val_precision": 0.9899677042534185,
+      "val_recall": 0.9901718213058419,
+      "val_f1": 0.9900697522592172
+    }
+  ]
+}

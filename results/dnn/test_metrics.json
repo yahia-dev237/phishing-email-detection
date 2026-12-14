@@ -1,0 +1,26 @@
+{
+  "accuracy": 0.9806260296540362,
+  "precision": 0.9782147016510242,
+  "recall": 0.9814420235067702,
+  "f1": 0.9798257050710217,
+  "f1_macro": 0.9805954918205461,
+  "confusion_matrix": [
+    [
+      15483,
+      318
+    ],
+    [
+      270,
+      14279
+    ]
+  ],
+  "roc_auc": 0.997451356351502,
+  "report": "              precision    recall  f1-score   support\n\n  Legitimate     0.9829    0.9799    0.9814     15801\n    Phishing     0.9782    0.9814    0.9798     14549\n\n    accuracy                         0.9806     30350\n   macro avg     0.9805    0.9807    0.9806     30350\nweighted avg     0.9806    0.9806    0.9806     30350\n",
+  "model": "dnn",
+  "display_name": "DNN (fastText-style)",
+  "test_rows": 30350,
+  "device": "cuda",
+  "inference_total_sec": 5.85354130000087,
+  "inference_ms_per_email": 0.19286791762770578,
+  "throughput_emails_per_sec": 5184.895509321082
+}

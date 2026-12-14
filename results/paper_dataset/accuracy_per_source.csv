@@ -1,10 +1,10 @@
-,BERT-base (self-attention),FNet-base (Fourier mixing)
-CEAS_08,0.9947,0.9953
-Enron,0.9904,0.9931
-Ling,0.993,0.972
-Nazario_5,1.0,1.0
-Nigerian_5,0.9938,0.9812
-SpamAssasin,0.9891,0.9891
-TREC_05,0.9917,0.9909
-TREC_06,0.9901,0.9864
-TREC_07,0.997,0.9951
+,BERT-base (self-attention),FNet-base (Fourier mixing),DeBERTa-v3-xsmall (disentangled attention),CNN (1-D convolutions),DNN (fastText-style),Logistic regression (TF-IDF)
+CEAS_08,0.9947,0.9953,0.9984,0.991,0.9852,0.9926
+Enron,0.9904,0.9931,0.9924,0.989,0.9828,0.9945
+Ling,0.993,0.972,0.972,0.979,0.972,0.965
+Nazario_5,1.0,1.0,1.0,0.9342,0.9605,0.9868
+Nigerian_5,0.9938,0.9812,0.9812,0.9875,1.0,1.0
+SpamAssasin,0.9891,0.9891,0.9818,0.9782,0.9527,0.9818
+TREC_05,0.9917,0.9909,0.9905,0.9827,0.9767,0.9901
+TREC_06,0.9901,0.9864,0.9901,0.9914,0.9728,0.9889
+TREC_07,0.997,0.9951,0.9981,0.9921,0.9819,0.9913

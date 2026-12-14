@@ -14,13 +14,13 @@
       14435
     ]
   ],
-  "roc_auc": 0.9995709315900448,
+  "roc_auc": 0.9995709968389971,
   "report": "              precision    recall  f1-score   support\n\n  Legitimate     0.9928    0.9940    0.9934     15801\n    Phishing     0.9935    0.9922    0.9928     14549\n\n    accuracy                         0.9931     30350\n   macro avg     0.9931    0.9931    0.9931     30350\nweighted avg     0.9931    0.9931    0.9931     30350\n",
   "model": "fnet",
   "display_name": "FNet-base (Fourier mixing)",
   "test_rows": 30350,
   "device": "cuda",
-  "inference_total_sec": 129.61139879999973,
-  "inference_ms_per_email": 4.270556797364077,
-  "throughput_emails_per_sec": 234.16150339394426
+  "inference_total_sec": 126.9428441,
+  "inference_ms_per_email": 4.182630777594729,
+  "throughput_emails_per_sec": 239.08397684938902
 }

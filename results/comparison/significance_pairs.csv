@@ -1,0 +1,16 @@
+Model A,Model B,Only A correct,Only B correct,McNemar p-value,Significant (p<0.05)
+BERT-base (self-attention),FNet-base (Fourier mixing),114,73,0.0033343818618073195,True
+BERT-base (self-attention),DeBERTa-v3-xsmall (disentangled attention),95,84,0.45489533979123253,False
+BERT-base (self-attention),CNN (1-D convolutions),262,71,7.246395088617445e-27,True
+BERT-base (self-attention),DNN (fastText-style),494,74,3.371397838820943e-77,True
+BERT-base (self-attention),Logistic regression (TF-IDF),172,78,2.661027944831545e-09,True
+FNet-base (Fourier mixing),DeBERTa-v3-xsmall (disentangled attention),86,116,0.04104138273849752,True
+FNet-base (Fourier mixing),CNN (1-D convolutions),248,98,3.915008753957565e-16,True
+FNet-base (Fourier mixing),DNN (fastText-style),469,90,8.318844510642829e-63,True
+FNet-base (Fourier mixing),Logistic regression (TF-IDF),156,103,0.0011907731414722623,True
+DeBERTa-v3-xsmall (disentangled attention),CNN (1-D convolutions),271,91,6.798071766592577e-22,True
+DeBERTa-v3-xsmall (disentangled attention),DNN (fastText-style),500,91,2.436705324355713e-69,True
+DeBERTa-v3-xsmall (disentangled attention),Logistic regression (TF-IDF),184,101,1.0065645267569835e-06,True
+CNN (1-D convolutions),DNN (fastText-style),384,155,1.944072734817015e-23,True
+CNN (1-D convolutions),Logistic regression (TF-IDF),110,207,5.539228869716027e-08,True
+DNN (fastText-style),Logistic regression (TF-IDF),55,381,4.388338288287853e-61,True

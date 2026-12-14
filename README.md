@@ -1,7 +1,8 @@
 # Intelligent Phishing Email Detection — BERT vs FNet
 
 Fine-tunes two pre-trained Transformer encoders under **identical rules** to classify emails
-as **Phishing** or **Legitimate**, compares them, and serves them in a web app.
+as **Phishing** or **Legitimate**, compares them, and serves them in a web app. Notebook 08 adds a third,
+newer Transformer (DeBERTa-v3-xsmall) and three simpler baselines (CNN, DNN, logistic regression) under the same rules.
 
 | | BERT-base | FNet-base |
 |---|---|---|
@@ -31,6 +32,7 @@ notebooks in order with **Run All**:
 | `05_evaluation_and_comparison.ipynb` | test-set metrics, confusion matrices, comparison, significance, error analysis | ≈ 5 min |
 | `06_unseen_emails_demo.ipynb` | predictions on new unlabelled emails + "try your own email" box | < 1 min |
 | `07_paper_dataset_test.ipynb` | extra test on 10k unseen emails from the dataset of Alhuzali et al. (2025) + its 2k validation set | ≈ 4 min |
+| `08_more_models.ipynb` | a third Transformer (DeBERTa-v3-xsmall) and three baselines (CNN, DNN, logistic regression): training, the same tests, all six models compared | ≈ 5 min with the saved models; ≈ 1 h 50 min to retrain all four |
 
 Each notebook has `QUICK_TEST = False`. Setting it to `True` runs a ~1-minute check on a tiny sample.
 That check overwrites saved models and results, so set it back and run again for the real results.
@@ -39,17 +41,19 @@ The notebooks call the same code in `src/` as the scripts and `run_all.bat`.
 ## Project structure
 
 ```
-notebooks/           01-07 step-by-step notebooks (see above); optional_colab_training.ipynb
+notebooks/           01-08 step-by-step notebooks (see above); optional_colab_training.ipynb
 src/
   config.py          ALL shared rules: paths, split ratios, max length, hyper-parameters
   data_prep.py       1-3  download, clean, deduplicate, 70/15/15 stratified split
   common.py          tokenisation, data loader, metrics, inference wrapper
-  train.py           4    fine-tune  --model bert | fnet   (same script, same rules)
+  train.py           4    fine-tune  --model bert | fnet | deberta   (same script, same rules)
+  baselines.py            CNN, DNN and TF-IDF logistic regression, trained from scratch on the same split
   evaluate.py        5    test-set metrics + confusion matrix + error analysis
-  compare.py         6    BERT vs FNet table, charts, per-source F1, McNemar test
+  compare.py         6    all-model table, charts, per-source F1, McNemar test for every pair
   predict_unseen.py  7    predictions on new UNLABELLED emails
   benchmark_speed.py      measures GPU speed and estimates training time (trains nothing)
 app/app.py           8    Streamlit web interface
+deploy/              upload the trained models and their description pages to Hugging Face
 data/unseen/unseen_emails.csv   20 synthetic unlabelled emails for the live demo
 run_all.bat          runs steps 4-7 for both models from a terminal (alternative to the notebooks)
 ```
@@ -174,8 +178,25 @@ between the two models is statistically significant.
 
 ## Results
 
-Run the pipeline. `results/comparison/comparison.md` holds the final table, which can be pasted here.
-Do not report numbers that did not come from these scripts.
+Test set: 30,350 labelled emails, never used for training or model selection. All six models were re-measured on
+14 December 2026 with the final code, one model at a time on the same GPU (logistic regression on the CPU).
+Source: `results/comparison/comparison.csv` (notebooks 05 and 08).
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Missed phishing | False alarms | Params | Training | Inference |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BERT | 0.9945 | 0.9955 | 0.9930 | 0.9942 | 0.9998 | 102 | 66 | 109.5 M | 98.9 min (GPU) | 4.27 ms (GPU) |
+| FNet | 0.9931 | 0.9935 | 0.9922 | 0.9928 | 0.9996 | 114 | 95 | 82.9 M | 101.6 min (GPU) | 4.18 ms (GPU) |
+| DeBERTa-v3-xsmall | 0.9941 | 0.9970 | 0.9907 | 0.9938 | 0.9997 | 136 | 43 | 70.8 M | 87.0 min (GPU) | 2.35 ms (GPU) |
+| CNN | 0.9882 | 0.9864 | 0.9890 | 0.9877 | 0.9990 | 160 | 199 | 10.1 M | 5.2 min (GPU) | 0.30 ms (GPU) |
+| DNN (fastText-style) | 0.9806 | 0.9782 | 0.9814 | 0.9798 | 0.9975 | 270 | 318 | 9.2 M | 2.8 min (GPU) | 0.19 ms (GPU) |
+| Logistic regression (TF-IDF) | 0.9914 | 0.9911 | 0.9909 | 0.9910 | 0.9995 | 132 | 130 | 0.5 M | 2.1 min (CPU) | 0.37 ms (CPU) |
+
+- **BERT vs FNet:** BERT is slightly but significantly more accurate (exact McNemar test, p = 0.0033).
+- **BERT vs DeBERTa-v3-xsmall:** no significant difference (p = 0.45); DeBERTa trains faster, uses a
+  third less GPU memory (3.2 vs 4.8 GB) and predicts about 1.8x as fast.
+- Every other pair differs significantly (p < 0.05); see `results/comparison/significance_pairs.csv`.
+- The baselines' training times leave out the one-time tokenising of their input (6.3 min on the CPU, shared by all three).
+  Inference times include tokenising.
 
 ## Extra experiment: making FNet's Fourier step faster on the GPU
 
@@ -270,20 +291,49 @@ Outputs: `results/paper_dataset/`.
 
 | Model | Test data | Accuracy | Precision | Recall | F1 | Time | ms/email |
 |---|---|---|---|---|---|---|---|
-| BERT | 9,999 emails, subject + body | **0.9934** | 0.9945 | 0.9916 | **0.9930** | 39.0 s | **3.90** |
-| FNet | 9,999 emails, subject + body | 0.9924 | 0.9924 | 0.9916 | 0.9920 | 42.2 s | 4.22 |
-| BERT | 9,999 emails, body only (paper setting) | 0.9849 | 0.9885 | 0.9795 | 0.9840 | 39.5 s | 3.95 |
-| FNet | 9,999 emails, body only (paper setting) | **0.9867** | 0.9912 | 0.9806 | **0.9859** | 41.8 s | 4.18 |
-| BERT | 2,000 validation emails (body only) | 0.7740 | 0.7940 | 0.7400 | 0.7660 | 7.3 s | 3.67 |
-| FNet | 2,000 validation emails (body only) | **0.8320** | 0.8739 | 0.7760 | **0.8220** | 8.0 s | 4.00 |
+| BERT | 9,999 emails, subject + body | 0.9934 | 0.9945 | 0.9916 | 0.9930 | 41.7 s | 4.17 |
+| FNet | 9,999 emails, subject + body | 0.9924 | 0.9924 | 0.9916 | 0.9920 | 41.6 s | 4.16 |
+| DeBERTa-v3-xsmall | 9,999 emails, subject + body | 0.9937 | 0.9962 | 0.9905 | 0.9933 | 24.2 s | 2.42 |
+| CNN | 9,999 emails, subject + body | 0.9879 | 0.9855 | 0.9890 | 0.9872 | 5.8 s | 0.58 |
+| DNN (fastText-style) | 9,999 emails, subject + body | 0.9798 | 0.9781 | 0.9793 | 0.9787 | 4.9 s | 0.49 |
+| Logistic regression (TF-IDF) | 9,999 emails, subject + body | 0.9910 | 0.9905 | 0.9905 | 0.9905 | 3.9 s | 0.39 |
+| BERT | 9,999 emails, body only (paper setting) | 0.9849 | 0.9885 | 0.9795 | 0.9840 | 42.2 s | 4.22 |
+| FNet | 9,999 emails, body only (paper setting) | 0.9865 | 0.9912 | 0.9801 | 0.9857 | 41.4 s | 4.14 |
+| DeBERTa-v3-xsmall | 9,999 emails, body only (paper setting) | 0.9856 | 0.9957 | 0.9738 | 0.9846 | 24.0 s | 2.40 |
+| CNN | 9,999 emails, body only (paper setting) | 0.9767 | 0.9885 | 0.9620 | 0.9751 | 6.0 s | 0.60 |
+| DNN (fastText-style) | 9,999 emails, body only (paper setting) | 0.9730 | 0.9823 | 0.9603 | 0.9712 | 4.9 s | 0.49 |
+| Logistic regression (TF-IDF) | 9,999 emails, body only (paper setting) | 0.9834 | 0.9927 | 0.9721 | 0.9823 | 4.9 s | 0.49 |
+| BERT | 2,000 validation emails (body only) | 0.7740 | 0.7940 | 0.7400 | 0.7660 | 8.2 s | 4.12 |
+| FNet | 2,000 validation emails (body only) | 0.8320 | 0.8739 | 0.7760 | 0.8220 | 8.0 s | 4.00 |
+| DeBERTa-v3-xsmall | 2,000 validation emails (body only) | 0.7050 | 1.0000 | 0.4100 | 0.5816 | 4.3 s | 2.13 |
+| CNN | 2,000 validation emails (body only) | 0.8215 | 0.8514 | 0.7790 | 0.8136 | 0.4 s | 0.21 |
+| DNN (fastText-style) | 2,000 validation emails (body only) | 0.7385 | 0.7630 | 0.6920 | 0.7257 | 0.2 s | 0.09 |
+| Logistic regression (TF-IDF) | 2,000 validation emails (body only) | 0.8195 | 0.8432 | 0.7850 | 0.8131 | 0.2 s | 0.09 |
 | *Paper: BERT* | *merged dataset, body only, 80/20* | *0.9865* | *0.9861* | *0.9857* | *0.9859* | | |
+
+On the 2,000 newer emails DeBERTa is the most cautious model: at the 50% threshold it flags no safe email but misses
+590 of the 1,000 phishing emails, although its ROC-AUC (0.94) is as high as FNet's. FNet generalises best (83.2%).
+
+## More models: DeBERTa-v3-xsmall and three baselines (notebook 08)
+
+| Model | Type | How it reads an email | Training |
+|---|---|---|---|
+| DeBERTa-v3-xsmall (He et al., ICLR 2023) | pre-trained Transformer, 12 layers × 384, disentangled attention | same as BERT: sentence pair, 256 tokens | fine-tuned with exactly the same script and settings (`train.py --model deberta`) |
+| CNN (Kim, 2014) | 1-D convolutions over 3, 4 and 5 tokens | BERT's tokens, 256 | from scratch, same loop, lr 1e-3 |
+| DNN (fastText-style, Joulin et al., 2017) | averaged token vectors + one hidden layer | BERT's tokens, 256 | from scratch, same loop, lr 1e-3 |
+| Logistic regression | TF-IDF of word pieces and pairs (500,000 features) | BERT's tokens, 256 | C chosen on validation F1 (best C = 1,000) |
+
+The baselines read exactly the same input as BERT (the `bert-base-uncased` tokens of `[CLS] subject [SEP] body [SEP]`).
+CNN and DNN use the same AdamW, warm-up, batch 16, 3 epochs, clipping, fp16 and seed as the Transformers; only the
+learning rate differs, because a network trained from scratch needs larger steps than fine-tuning. A BiLSTM was tried
+first and dropped: AMD's fast LSTM kernel does not compile on Windows for this GPU. Results: see **Results** above.
 
 ## Web application
 
-`streamlit run app/app.py`: enter a subject and body, choose BERT, FNet or both, and get:
+`streamlit run app/app.py`: enter a subject and body, choose BERT, FNet, DeBERTa or all of them, and get:
 - **Classification**: Phishing / Legitimate
 - **Confidence**: probability of each class
-- **Security warning** when phishing is detected (plus a notice when the models disagree)
+- **Security warning** when phishing is detected (plus a warning when the models disagree)
 - A **Model comparison** tab with the test-set results and charts
 
 ## Ethics
@@ -309,6 +359,9 @@ and `example` domains. The app stores nothing and never asks for credentials.
 
 - Devlin et al., *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*, NAACL 2019.
 - Lee-Thorp et al., *FNet: Mixing Tokens with Fourier Transforms*, NAACL 2022 — <https://aclanthology.org/2022.naacl-main.319.pdf>
+- He, Gao and Chen, *DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing*, ICLR 2023 — <https://huggingface.co/microsoft/deberta-v3-xsmall>
+- Kim, *Convolutional Neural Networks for Sentence Classification*, EMNLP 2014.
+- Joulin et al., *Bag of Tricks for Efficient Text Classification*, EACL 2017.
 - FNet code — <https://github.com/google-research/google-research/blob/master/f_net/README.md>
 - Hugging Face FNet docs — <https://huggingface.co/docs/transformers/en/model_doc/fnet>
 - Dataset — Champa et al., Phishing Email Curated Datasets, Zenodo 2023 — <https://zenodo.org/records/8339691>
@@ -327,7 +380,7 @@ Three folders are left out because they are too big for GitHub (single files ove
 |---|---|---|
 | `data/raw/` | ~430 MB | downloaded automatically from Zenodo by notebook 01 (`src/data_prep.py`) |
 | `data/processed/` | ~310 MB | rebuilt by notebook 01 |
-| `models/` | ~740 MB | retrain with notebooks 03 and 04, or download the trained models shared separately by the team |
+| `models/` | ~1.1 GB | retrain with notebooks 03, 04 and 08, or download the trained Transformers from Hugging Face: [phishing-bert](https://huggingface.co/YahiaMahrous/phishing-bert), [phishing-fnet](https://huggingface.co/YahiaMahrous/phishing-fnet), [phishing-deberta](https://huggingface.co/YahiaMahrous/phishing-deberta) |
 
 The `.venv-gpu` Python environment is also excluded; recreate it with `requirements.txt` as described above.
 Everything else (code, notebooks with their outputs, results, unseen emails, report) is included.

@@ -1,0 +1,26 @@
+{
+  "accuracy": 0.9913673805601319,
+  "precision": 0.9910634495084897,
+  "recall": 0.9909272114921988,
+  "f1": 0.9909953258179819,
+  "f1_macro": 0.9913526179779695,
+  "confusion_matrix": [
+    [
+      15671,
+      130
+    ],
+    [
+      132,
+      14417
+    ]
+  ],
+  "roc_auc": 0.9994511910628563,
+  "report": "              precision    recall  f1-score   support\n\n  Legitimate     0.9916    0.9918    0.9917     15801\n    Phishing     0.9911    0.9909    0.9910     14549\n\n    accuracy                         0.9914     30350\n   macro avg     0.9914    0.9913    0.9914     30350\nweighted avg     0.9914    0.9914    0.9914     30350\n",
+  "model": "logreg",
+  "display_name": "Logistic regression (TF-IDF)",
+  "test_rows": 30350,
+  "device": "cpu",
+  "inference_total_sec": 11.140999199998987,
+  "inference_ms_per_email": 0.3670839934101808,
+  "throughput_emails_per_sec": 2724.1721729952874
+}

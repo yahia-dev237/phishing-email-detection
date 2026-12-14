@@ -1,0 +1,66 @@
+{
+  "model": "cnn",
+  "display_name": "CNN (1-D convolutions)",
+  "checkpoint": null,
+  "from_scratch": true,
+  "device": "cuda",
+  "mixed_precision": true,
+  "parameters": 10081106,
+  "train_rows": 141632,
+  "val_rows": 30350,
+  "hyperparameters": {
+    "epochs": 3,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "max_length": 256,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "max_grad_norm": 1.0,
+    "seed": 42,
+    "embedding_dim": 300,
+    "kernel_sizes": [
+      3,
+      4,
+      5
+    ],
+    "num_filters": 256,
+    "dropout": 0.5
+  },
+  "best_val_f1": 0.9885302197802198,
+  "tokenize_time_sec": 376.39605712890625,
+  "total_train_time_sec": 691.1572107289066,
+  "avg_epoch_time_sec": 101.8041954666666,
+  "peak_gpu_memory_mb": 363.35546875,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.23654129531554022,
+      "val_loss": 0.07606896661959406,
+      "epoch_time_sec": 106.07215189999988,
+      "val_accuracy": 0.9814827018121911,
+      "val_precision": 0.9793694311172035,
+      "val_recall": 0.9820618556701031,
+      "val_f1": 0.9807137954701441
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.09365839645688562,
+      "val_loss": 0.08296196645874775,
+      "epoch_time_sec": 100.76563919999899,
+      "val_accuracy": 0.9834596375617792,
+      "val_precision": 0.9713461280365052,
+      "val_recall": 0.9948453608247423,
+      "val_f1": 0.9829553171261713
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.04190648425670456,
+      "val_loss": 0.053993655943955894,
+      "epoch_time_sec": 98.57479530000091,
+      "val_accuracy": 0.988995057660626,
+      "val_precision": 0.9878517501715854,
+      "val_recall": 0.9892096219931271,
+      "val_f1": 0.9885302197802198
+    }
+  ]
+}

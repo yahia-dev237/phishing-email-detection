@@ -1,21 +1,21 @@
-id,subject,bert_prediction,bert_p_phishing,fnet_prediction,fnet_p_phishing,models_agree
-1,Urgent: Your account has been suspended,Phishing,1.0,Phishing,1.0,True
-2,Team lunch on Thursday,Legitimate,0.0,Legitimate,0.0,True
-3,You have won a $1000 gift card!!!,Phishing,0.9998,Phishing,1.0,True
-4,Minutes from yesterday's project meeting,Legitimate,0.0,Legitimate,0.0,True
-5,Payroll update required,Phishing,0.9306,Legitimate,0.0493,False
-6,Re: invoice #4471,Legitimate,0.0,Legitimate,0.0,True
-7,Security alert: new sign-in from unknown device,Phishing,0.9997,Phishing,1.0,True
-8,Your library books are due soon,Legitimate,0.0,Legitimate,0.0,True
-9,Package delivery failed,Phishing,0.9991,Phishing,1.0,True
-10,Lecture slides for week 9,Legitimate,0.0,Legitimate,0.0,True
-11,Action required: mailbox storage full,Phishing,1.0,Phishing,1.0,True
-12,Weekend plans?,Legitimate,0.0,Legitimate,0.0,True
-13,Confirm your tax refund,Phishing,0.9999,Phishing,1.0,True
-14,Your order has shipped,Legitimate,0.0,Legitimate,0.0,True
-15,CEO request - confidential,Legitimate,0.0001,Legitimate,0.0001,True
-16,Reminder: dentist appointment,Legitimate,0.0,Legitimate,0.0,True
-17,Re: code review comments,Legitimate,0.0,Legitimate,0.0,True
-18,Unusual activity detected on your wallet,Phishing,0.9993,Phishing,1.0,True
-19,Quarterly newsletter - December,Legitimate,0.0761,Legitimate,0.0004,True
-20,Document shared with you,Phishing,0.9989,Phishing,0.9998,True
+id,subject,bert_prediction,bert_p_phishing,fnet_prediction,fnet_p_phishing,deberta_prediction,deberta_p_phishing,cnn_prediction,cnn_p_phishing,dnn_prediction,dnn_p_phishing,logreg_prediction,logreg_p_phishing,models_agree,all_models_agree
+1,Urgent: Your account has been suspended,Phishing,1.0,Phishing,1.0,Phishing,1.0,Phishing,1.0,Phishing,1.0,Phishing,1.0,True,True
+2,Team lunch on Thursday,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,True,True
+3,You have won a $1000 gift card!!!,Phishing,0.9998,Phishing,1.0,Legitimate,0.3199,Phishing,1.0,Phishing,1.0,Phishing,1.0,True,False
+4,Minutes from yesterday's project meeting,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,True,True
+5,Payroll update required,Phishing,0.9306,Legitimate,0.0493,Legitimate,0.0006,Phishing,0.9662,Legitimate,0.4354,Phishing,0.6301,False,False
+6,Re: invoice #4471,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,True,True
+7,Security alert: new sign-in from unknown device,Phishing,0.9997,Phishing,1.0,Phishing,0.9999,Phishing,0.9955,Phishing,0.9988,Phishing,0.9995,True,True
+8,Your library books are due soon,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0001,Legitimate,0.0317,Legitimate,0.0252,Legitimate,0.1654,True,True
+9,Package delivery failed,Phishing,0.9991,Phishing,1.0,Phishing,0.9995,Phishing,0.9999,Phishing,0.9997,Phishing,0.9992,True,True
+10,Lecture slides for week 9,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0001,True,True
+11,Action required: mailbox storage full,Phishing,1.0,Phishing,1.0,Phishing,0.9984,Phishing,1.0,Phishing,0.9998,Phishing,1.0,True,True
+12,Weekend plans?,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0016,Legitimate,0.0697,Legitimate,0.0198,True,True
+13,Confirm your tax refund,Phishing,0.9999,Phishing,1.0,Phishing,0.9999,Phishing,1.0,Phishing,0.9947,Phishing,0.9907,True,True
+14,Your order has shipped,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Phishing,0.6057,Legitimate,0.1269,Phishing,0.7335,True,False
+15,CEO request - confidential,Legitimate,0.0001,Legitimate,0.0001,Legitimate,0.0001,Legitimate,0.0008,Legitimate,0.0036,Legitimate,0.0005,True,True
+16,Reminder: dentist appointment,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0013,Legitimate,0.0023,True,True
+17,Re: code review comments,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,Legitimate,0.0,True,True
+18,Unusual activity detected on your wallet,Phishing,0.9993,Phishing,1.0,Phishing,1.0,Phishing,0.9984,Phishing,0.9948,Phishing,0.9643,True,True
+19,Quarterly newsletter - December,Legitimate,0.0761,Legitimate,0.0004,Legitimate,0.0083,Legitimate,0.0027,Legitimate,0.0008,Legitimate,0.0572,True,True
+20,Document shared with you,Phishing,0.9989,Phishing,0.9998,Legitimate,0.4985,Phishing,0.9804,Phishing,0.9581,Phishing,0.9923,True,False
