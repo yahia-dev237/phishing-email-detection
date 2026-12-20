@@ -12,3 +12,5 @@ scipy
 matplotlib
 tqdm
 streamlit
+lxml                   # page reading in the URL tab
+requests

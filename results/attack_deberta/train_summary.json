@@ -1,0 +1,58 @@
+{
+  "model": "deberta",
+  "display_name": "DeBERTa-v3-xsmall (disentangled attention)",
+  "checkpoint": "D:\\deep learning project\\models\\deberta\\best",
+  "task": "attack",
+  "from_scratch": false,
+  "device": "cuda",
+  "mixed_precision": true,
+  "parameters": 70830722,
+  "train_rows": 42302,
+  "val_rows": 7021,
+  "hyperparameters": {
+    "epochs": 3,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "max_length": 128,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "grad_accum_steps": 1,
+    "seed": 42
+  },
+  "best_val_f1": 0.9909937414135247,
+  "total_train_time_sec": 675.1962257000268,
+  "avg_epoch_time_sec": 217.08080096667013,
+  "peak_gpu_memory_mb": 2060.07958984375,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.26743659876953585,
+      "val_loss": 0.08005816226828036,
+      "epoch_time_sec": 220.6071611000225,
+      "val_accuracy": 0.9819114086312491,
+      "val_precision": 0.9849693251533742,
+      "val_recall": 0.9762845849802372,
+      "val_f1": 0.9806077263704382
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.04893383463974893,
+      "val_loss": 0.049171346246245376,
+      "epoch_time_sec": 215.0975705999881,
+      "val_accuracy": 0.9901723401224897,
+      "val_precision": 0.9959950708564387,
+      "val_recall": 0.9829735481909395,
+      "val_f1": 0.9894414690130069
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.034794707294652547,
+      "val_loss": 0.03879392965516483,
+      "epoch_time_sec": 215.53767119999975,
+      "val_accuracy": 0.9915966386554622,
+      "val_precision": 0.9950950337216432,
+      "val_recall": 0.9869261173609,
+      "val_f1": 0.9909937414135247
+    }
+  ]
+}

@@ -9,6 +9,7 @@ __pycache__/
 # Large files (over GitHub's 100 MB limit) - recreated by the code, see README
 data/raw/
 data/processed/
+data/processed_*/
 models/
 
 # Download leftovers and Office lock files
@@ -18,3 +19,13 @@ models/
 # Local tool folders
 .claude/
 .agents/
+
+# Phase 2: misclassified web addresses and pages include live phishing links - kept local only
+results/url_*/misclassified.csv
+results/page_*/misclassified.csv
+results/logs/
+data/pilot_*/
+
+# Local study notes
+STUDY_GUIDE.*
+PHASE2_PLAN.*

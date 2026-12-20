@@ -1,0 +1,38 @@
+{
+  "model": "bert",
+  "display_name": "BERT-base (self-attention)",
+  "checkpoint": "D:\\deep learning project\\models\\bert\\best",
+  "task": "url",
+  "from_scratch": false,
+  "device": "cuda",
+  "mixed_precision": true,
+  "parameters": 109483778,
+  "train_rows": 69030,
+  "val_rows": 13149,
+  "hyperparameters": {
+    "epochs": 1,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "max_length": 64,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "grad_accum_steps": 1,
+    "seed": 42
+  },
+  "best_val_f1": 0.9764604810996563,
+  "total_train_time_sec": 522.3105652999948,
+  "avg_epoch_time_sec": 496.65389930002857,
+  "peak_gpu_memory_mb": 4757.4833984375,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.14340194751609767,
+      "val_loss": 0.08424213238149045,
+      "epoch_time_sec": 496.65389930002857,
+      "val_accuracy": 0.9791619134534946,
+      "val_precision": 0.9914515003489184,
+      "val_recall": 0.9619160460392688,
+      "val_f1": 0.9764604810996563
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C  # noqa: E402
@@ -55,7 +56,8 @@ def plot_confusion(cm, title, out_path):
 # confusion-matrix picture, every prediction (test_predictions.csv) and the
 # wrongly classified emails (misclassified.csv).
 # -----------------------------------------------------------------------------
-def evaluate_model(model_key: str, max_test: int | None = None, verbose: bool = True) -> dict:
+def evaluate_model(model_key: str, max_test: int | None = None, verbose: bool = True,
+                   test_set: str = "task") -> dict:
     """Evaluate models/<model>/best on the labelled test set; returns the metrics dict."""
     import time
     from baselines import load_detector
@@ -65,7 +67,14 @@ def evaluate_model(model_key: str, max_test: int | None = None, verbose: bool = 
     det = load_detector(model_key, device)
     device = det.device                      # logistic regression runs on the CPU
     use_amp = use_amp_for(device)
-    test_df = load_split("test", max_test)
+    if test_set == "email":   # url/page/sqli models: how much email skill did they keep?
+        test_df = pd.read_csv(C.DATA_DIR / "processed" / "test.csv", keep_default_na=False)
+        test_df["kind"] = "email"
+        if max_test:
+            test_df = test_df.sample(n=min(max_test, len(test_df)), random_state=C.SEED).reset_index(drop=True)
+    else:
+        test_df = load_split("test", max_test)
+    tag = "email_" if test_set == "email" else ""
 
     if hasattr(det, "predict_df"):           # logistic regression: whole table at once
         start = time.perf_counter()
@@ -86,22 +95,23 @@ def evaluate_model(model_key: str, max_test: int | None = None, verbose: bool = 
         "throughput_emails_per_sec": len(test_df) / seconds,
     })
 
-    res_dir = C.RESULTS_DIR / model_key
+    res_dir = C.results_dir(model_key)
     res_dir.mkdir(parents=True, exist_ok=True)
-    with open(res_dir / "test_metrics.json", "w", encoding="utf-8") as f:
+    metrics["test_set"] = "email test set" if test_set == "email" else f"{C.TASK} test set"
+    with open(res_dir / f"{tag}test_metrics.json", "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
-    plot_confusion(metrics["confusion_matrix"], spec["display_name"], res_dir / "confusion_matrix.png")
+    plot_confusion(metrics["confusion_matrix"], spec["display_name"], res_dir / f"{tag}confusion_matrix.png")
 
     out = test_df.copy()
     out["pred"] = pred
     out["prob_phishing"] = prob
     out[["label", "pred", "prob_phishing", "dataset_name"]].to_csv(
-        res_dir / "test_predictions.csv", index_label="row")
+        res_dir / f"{tag}test_predictions.csv", index_label="row")
     wrong = out[out["label"] != out["pred"]].copy()
     wrong["error_type"] = np.where(wrong["label"] == 1, "false_negative (missed phishing)",
                                    "false_positive (legit flagged)")
     wrong["body"] = wrong["body"].str.slice(0, 500)
-    wrong.to_csv(res_dir / "misclassified.csv", index=False)
+    wrong.to_csv(res_dir / f"{tag}misclassified.csv", index=False)
 
     if verbose:
         print(metrics["report"])
@@ -124,8 +134,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True, choices=list(C.ALL_MODELS))
     ap.add_argument("--max_test", type=int, default=None, help="limit test rows (debug only)")
+    ap.add_argument("--test_set", default="task", choices=["task", "email"],
+                    help="email = test a url/page/sqli model on the email test set")
     args = ap.parse_args()
-    evaluate_model(args.model, args.max_test)
+    evaluate_model(args.model, args.max_test, test_set=args.test_set)
 
 
 if __name__ == "__main__":

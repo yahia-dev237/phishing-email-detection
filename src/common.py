@@ -82,6 +82,8 @@ class EmailDataset(Dataset):
         self.subjects = df["subject"].astype(str).tolist()
         self.bodies = df["body"].astype(str).tolist()
         self.labels = df["label"].astype(int).tolist() if "label" in df else None
+        # kind of each row (email / url / page / sqli): sets its token length
+        self.kinds = df["kind"].tolist() if "kind" in df else [C.TASK_KIND] * len(df)
 
     # __len__(): Number of emails in the dataset.
     def __len__(self):
@@ -89,7 +91,7 @@ class EmailDataset(Dataset):
 
     # __getitem__(): Return email number i as a dictionary.
     def __getitem__(self, i):
-        item = {"subject": self.subjects[i], "body": self.bodies[i]}
+        item = {"subject": self.subjects[i], "body": self.bodies[i], "kind": self.kinds[i]}
         if self.labels is not None:
             item["label"] = self.labels[i]
         return item
@@ -124,7 +126,9 @@ def encode(tokenizer, subjects, bodies, max_length: int = C.MAX_LENGTH):
 def make_collate(tokenizer, max_length: int = C.MAX_LENGTH):
     # collate(): Tokenise one batch of emails and attach their labels.
     def collate(batch):
-        enc = encode(tokenizer, [b["subject"] for b in batch], [b["body"] for b in batch], max_length)
+        # rows of one batch share one kind (see KindBatchSampler), hence one length
+        length = C.KIND_MAX_LENGTH.get(batch[0].get("kind"), max_length)
+        enc = encode(tokenizer, [b["subject"] for b in batch], [b["body"] for b in batch], length)
         if "label" in batch[0]:
             enc["labels"] = torch.tensor([b["label"] for b in batch], dtype=torch.long)
         return enc
@@ -137,8 +141,48 @@ def make_collate(tokenizer, max_length: int = C.MAX_LENGTH):
 # (shuffle=True for training, False for validation and testing).
 # -----------------------------------------------------------------------------
 def make_loader(df, tokenizer, batch_size, shuffle):
-    return DataLoader(EmailDataset(df), batch_size=batch_size, shuffle=shuffle,
+    ds = EmailDataset(df)
+    if len(set(ds.kinds)) > 1:       # mixed task + email rows: one kind per batch
+        return DataLoader(ds, batch_sampler=KindBatchSampler(ds.kinds, batch_size, shuffle),
+                          collate_fn=make_collate(tokenizer), num_workers=0)
+    return DataLoader(ds, batch_size=batch_size, shuffle=shuffle,
                       collate_fn=make_collate(tokenizer), num_workers=0)
+
+
+# -----------------------------------------------------------------------------
+# class KindBatchSampler
+# For mixed data (e.g. URLs + emails): makes batches that each hold rows of ONE
+# kind, so every batch is padded to that kind's length (64 tokens for URLs,
+# 256 for emails) instead of padding everything to 256. With shuffle=True the
+# rows inside each kind and the order of the batches are shuffled every epoch
+# (seeded, so runs are repeatable).
+# -----------------------------------------------------------------------------
+class KindBatchSampler:
+    def __init__(self, kinds, batch_size, shuffle):
+        self.groups = {}
+        for i, k in enumerate(kinds):
+            self.groups.setdefault(k, []).append(i)
+        self.batch_size, self.shuffle, self.epoch = batch_size, shuffle, 0
+
+    def _batches(self):
+        rng = np.random.RandomState(C.SEED + self.epoch)
+        batches = []
+        for k in sorted(self.groups):
+            idx = np.array(self.groups[k])
+            if self.shuffle:
+                rng.shuffle(idx)
+            batches += [idx[j:j + self.batch_size].tolist() for j in range(0, len(idx), self.batch_size)]
+        if self.shuffle:
+            rng.shuffle(batches)
+        return batches
+
+    def __iter__(self):
+        batches = self._batches()
+        self.epoch += 1
+        return iter(batches)
+
+    def __len__(self):
+        return sum((len(g) + self.batch_size - 1) // self.batch_size for g in self.groups.values())
 
 
 # -----------------------------------------------------------------------------
@@ -286,15 +330,17 @@ class PhishingDetector:
     # __init__(): Load the trained model and its tokenizer from
     # models/<model>/best (or from Hugging Face if that folder is missing),
     # apply the FNet fix and switch to evaluation mode.
-    def __init__(self, model_key: str, device: torch.device | None = None):
+    def __init__(self, model_key: str, device: torch.device | None = None, task: str | None = None):
+        """task: "email", "url", "page" or "sqli" (default: the task in PHISH_TASK)."""
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
         self.model_key = model_key
-        self.path = C.MODELS_DIR / model_key / "best"
-        if not self.path.exists():
+        self.task = task or C.TASK
+        self.path = C.model_dir(model_key, task) / "best"
+        if not self.path.exists() and self.task in ("email", "url", "page", "sqli", "attack"):
             # No local copy (e.g. the hosted web app): download the trained model
             # from Hugging Face instead.
-            hub_repo = C.MODEL_REGISTRY[model_key].get("hub_repo")
+            hub_repo = C.hub_repo(model_key, self.task)
             if not hub_repo:
                 raise FileNotFoundError(
                     f"No trained model at {self.path}. Run: python src/train.py --model {model_key}")
@@ -308,10 +354,16 @@ class PhishingDetector:
     # predict(): Classify one email: clean it like the training data, tokenise,
     # run the model, and return the class plus both probabilities.
     @torch.no_grad()
-    def predict(self, subject: str, body: str) -> dict:
+    def predict(self, subject: str, body: str, kind: str | None = None) -> dict:
+        """kind: "email", "url", "page" or "sqli" (default: the task's own kind).
+        The url/page/sqli models also learned emails, so kind="email" works for them too."""
         from data_prep import clean_text
 
-        enc = encode(self.tokenizer, [clean_text(subject)], [clean_text(body)])
+        kind = kind or self.task
+        # Email text is cleaned like the email training data; URL / page / request
+        # text is used as-is, exactly as the url/page/sqli training data was stored.
+        clean = clean_text if kind == "email" else (lambda t: t or "")
+        enc = encode(self.tokenizer, [clean(subject)], [clean(body)], C.KIND_MAX_LENGTH[kind])
         logits = self.model(**model_inputs(self.model, enc, self.device)).logits
         p = torch.softmax(logits.float(), dim=-1)[0].cpu().tolist()
         label = int(np.argmax(p))

@@ -1,0 +1,58 @@
+{
+  "model": "fnet",
+  "display_name": "FNet-base (Fourier mixing)",
+  "checkpoint": "D:\\deep learning project\\models\\fnet\\best",
+  "task": "sqli",
+  "from_scratch": false,
+  "device": "cuda",
+  "mixed_precision": true,
+  "parameters": 82862594,
+  "train_rows": 24030,
+  "val_rows": 5149,
+  "hyperparameters": {
+    "epochs": 3,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "max_length": 128,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "grad_accum_steps": 1,
+    "seed": 42
+  },
+  "best_val_f1": 0.9737925059562487,
+  "total_train_time_sec": 566.8651488000178,
+  "avg_epoch_time_sec": 176.88050980000602,
+  "peak_gpu_memory_mb": 2697.09912109375,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.35529454451711645,
+      "val_loss": 0.13824949201553116,
+      "epoch_time_sec": 170.59664290002547,
+      "val_accuracy": 0.9508642454845601,
+      "val_precision": 0.9929577464788732,
+      "val_recall": 0.8988525286867828,
+      "val_f1": 0.943564577291992
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.12401220270274017,
+      "val_loss": 0.11284830428878412,
+      "epoch_time_sec": 178.5870220999932,
+      "val_accuracy": 0.9693144299864052,
+      "val_precision": 0.9923732615522656,
+      "val_recall": 0.9400764980875478,
+      "val_f1": 0.9655172413793104
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.06828536765802616,
+      "val_loss": 0.11043467523577515,
+      "epoch_time_sec": 181.45786439999938,
+      "val_accuracy": 0.9765002913187026,
+      "val_precision": 0.9929328621908127,
+      "val_recall": 0.9553761155971101,
+      "val_f1": 0.9737925059562487
+    }
+  ]
+}

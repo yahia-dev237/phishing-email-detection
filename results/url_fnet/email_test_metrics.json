@@ -1,0 +1,27 @@
+{
+  "accuracy": 0.8568369028006589,
+  "precision": 0.9822306238185256,
+  "recall": 0.7142758952505327,
+  "f1": 0.8270922042261929,
+  "f1_macro": 0.8524710690805699,
+  "confusion_matrix": [
+    [
+      15613,
+      188
+    ],
+    [
+      4157,
+      10392
+    ]
+  ],
+  "roc_auc": 0.9438843764381006,
+  "report": "              precision    recall  f1-score   support\n\n  Legitimate     0.7897    0.9881    0.8778     15801\n    Phishing     0.9822    0.7143    0.8271     14549\n\n    accuracy                         0.8568     30350\n   macro avg     0.8860    0.8512    0.8525     30350\nweighted avg     0.8820    0.8568    0.8535     30350\n",
+  "model": "fnet",
+  "display_name": "FNet-base (Fourier mixing)",
+  "test_rows": 30350,
+  "device": "cuda",
+  "inference_total_sec": 118.43436170002678,
+  "inference_ms_per_email": 3.902285393740586,
+  "throughput_emails_per_sec": 256.2600884097401,
+  "test_set": "email test set"
+}

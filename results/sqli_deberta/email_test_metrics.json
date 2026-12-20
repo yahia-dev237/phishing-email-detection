@@ -1,0 +1,27 @@
+{
+  "accuracy": 0.8695222405271829,
+  "precision": 0.7867006010721828,
+  "recall": 0.9985566018283043,
+  "f1": 0.8800581536224861,
+  "f1_macro": 0.868507620374312,
+  "confusion_matrix": [
+    [
+      11862,
+      3939
+    ],
+    [
+      21,
+      14528
+    ]
+  ],
+  "roc_auc": 0.992778052396118,
+  "report": "              precision    recall  f1-score   support\n\n  Legitimate     0.9982    0.7507    0.8570     15801\n    Phishing     0.7867    0.9986    0.8801     14549\n\n    accuracy                         0.8695     30350\n   macro avg     0.8925    0.8746    0.8685     30350\nweighted avg     0.8968    0.8695    0.8680     30350\n",
+  "model": "deberta",
+  "display_name": "DeBERTa-v3-xsmall (disentangled attention)",
+  "test_rows": 30350,
+  "device": "cuda",
+  "inference_total_sec": 72.16825379995862,
+  "inference_ms_per_email": 2.37786668204147,
+  "throughput_emails_per_sec": 420.54502363499614,
+  "test_set": "email test set"
+}

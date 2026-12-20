@@ -1,0 +1,58 @@
+{
+  "model": "bert",
+  "display_name": "BERT-base (self-attention)",
+  "checkpoint": "D:\\deep learning project\\models\\bert\\best",
+  "task": "page",
+  "from_scratch": false,
+  "device": "cuda",
+  "mixed_precision": true,
+  "parameters": 109483778,
+  "train_rows": 275855,
+  "val_rows": 48681,
+  "hyperparameters": {
+    "epochs": 3,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "max_length": 256,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "grad_accum_steps": 1,
+    "seed": 42
+  },
+  "best_val_f1": 0.972610523923173,
+  "total_train_time_sec": 10933.499719799962,
+  "avg_epoch_time_sec": 3458.438194699993,
+  "peak_gpu_memory_mb": 4762.6884765625,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.17107250727773962,
+      "val_loss": 0.08160093050563419,
+      "epoch_time_sec": 3463.5583631999907,
+      "val_accuracy": 0.9812247077915408,
+      "val_precision": 0.9760166038896149,
+      "val_recall": 0.9547334386044063,
+      "val_f1": 0.96525771628402
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.05238089829039699,
+      "val_loss": 0.07252995310172683,
+      "epoch_time_sec": 3457.642237799999,
+      "val_accuracy": 0.9838335284813376,
+      "val_precision": 0.9742987111448067,
+      "val_recall": 0.9663132566358372,
+      "val_f1": 0.9702895541545548
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.023965249375235056,
+      "val_loss": 0.08242593492418561,
+      "epoch_time_sec": 3454.113983099989,
+      "val_accuracy": 0.9851482097738338,
+      "val_precision": 0.9800732936326156,
+      "val_recall": 0.9652605459057072,
+      "val_f1": 0.972610523923173
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+Task,Model A,Model B,Only A correct,Only B correct,McNemar p-value,Significant (p<0.05)
+Web address (URL),BERT,FNet,3079,2423,9.506890771185992e-19,True
+Web address (URL),BERT,DeBERTa,2392,2470,0.26946544037687264,False
+Web address (URL),FNet,DeBERTa,2226,2960,2.0768215853910198e-24,True
+Web page text,BERT,FNet,1893,1598,6.40001598933659e-07,True
+Web page text,BERT,DeBERTa,1252,1756,3.834804860084662e-20,True
+Web page text,FNet,DeBERTa,1336,2135,3.719964039424874e-42,True
+Web request attack (CSIC only),BERT,FNet,96,25,5.3030931836786303e-11,True
+Web request attack (CSIC only),BERT,DeBERTa,5,34,2.4299079086631536e-06,True
+Web request attack (CSIC only),FNet,DeBERTa,11,111,5.846728714479002e-22,True
+Web request attack (+ real parameters),BERT,FNet,93,29,5.2086131450362435e-09,True
+Web request attack (+ real parameters),BERT,DeBERTa,17,32,0.04438416098714981,True
+Web request attack (+ real parameters),FNet,DeBERTa,19,98,5.139554351717119e-14,True

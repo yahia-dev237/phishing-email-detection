@@ -328,12 +328,40 @@ CNN and DNN use the same AdamW, warm-up, batch 16, 3 epochs, clipping, fp16 and 
 learning rate differs, because a network trained from scratch needs larger steps than fine-tuning. A BiLSTM was tried
 first and dropped: AMD's fast LSTM kernel does not compile on Windows for this GPU. Results: see **Results** above.
 
+## Phase 2: checking web addresses, web pages and web attacks
+
+The app's **Check a URL** tab checks a web address in three ways (full write-up: `phase2_report/Phase2_Report.pdf`):
+
+1. **URL model** reads the address (scheme + host, then the path).
+2. **Attack check**: 13 rules (`src/url_attack_rules.py`) and an attack model look for attack code
+   (SQL injection, XSS, path traversal and 10 more types) in the parameters. A rule match = "Attack attempt";
+   the model alone = "Possible attack".
+3. **Page model** reads the page's title and visible text, fetched safely as plain text (`src/page_fetch.py`,
+   hosted app only; never on your own PC unless `PHISH_ALLOW_FETCH=1`). The phishing verdict averages the URL and
+   page probabilities.
+
+Nine specialist models (BERT, FNet, DeBERTa for each task) start from the email models and are trained on their
+task only (same settings as phase 1); emails still go to the unchanged email models.
+
+| Task | Data | Test set | Best model |
+|---|---|---|---|
+| URL | [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish), English | 133,218 addresses | DeBERTa 94.85% (BERT tied) |
+| Page text | PhreshPhish, title + visible text (extracted in Colab, `colab/`) | 102,240 pages | DeBERTa 95.56% |
+| URL + page averaged | same test pages | 102,240 pages | DeBERTa 97.66% |
+| Web attack | CSIC 2010 + real parameters | 5,150 requests | DeBERTa 99.42% |
+| Web attack, real addresses | PhreshPhish test parameters + held-out payloads | 7,012 | DeBERTa 2.3% false alarms (rules 0.2%) |
+
+Run it: `python src/prepare_new_data.py --task url|page|attack`, then `run_new_tasks.sh url page attack`
+(train + test each model), `python src/attack_real_urls.py` and `python src/compare_phase2.py`
+(results in `results/comparison_phase2/`). Models on Hugging Face: `YahiaMahrous/phishing-{url,page,attack}-{bert,fnet,deberta}`.
+
 ## Web application
 
 `streamlit run app/app.py`: enter a subject and body, choose BERT, FNet, DeBERTa or all of them, and get:
 - **Classification**: Phishing / Legitimate
 - **Confidence**: probability of each class
 - **Security warning** when phishing is detected (plus a warning when the models disagree)
+- A **Check a URL** tab (phase 2, above)
 - A **Model comparison** tab with the test-set results and charts
 
 ## Ethics

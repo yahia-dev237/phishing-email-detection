@@ -47,7 +47,7 @@ from common import (compute_metrics, get_device, load_split, make_loader,  # noq
 # -----------------------------------------------------------------------------
 def build_model(model_key: str, from_scratch: bool):
     spec = C.MODEL_REGISTRY[model_key]
-    ckpt = spec["checkpoint"]
+    ckpt = C.init_checkpoint(model_key)
     tokenizer = AutoTokenizer.from_pretrained(ckpt)
     kwargs = dict(num_labels=C.NUM_LABELS,
                   id2label={i: n for i, n in C.LABEL_NAMES.items()},
@@ -129,8 +129,8 @@ def train_model(model_key: str, epochs: int = C.EPOCHS, batch_size: int = C.BATC
     device = get_device()
     spec = C.MODEL_REGISTRY[args.model]
     use_amp = use_amp_for(device) and not args.no_amp
-    out_dir = C.MODELS_DIR / args.model
-    res_dir = C.RESULTS_DIR / args.model
+    out_dir = C.model_dir(args.model)
+    res_dir = C.results_dir(args.model)
     out_dir.mkdir(parents=True, exist_ok=True)
     res_dir.mkdir(parents=True, exist_ok=True)
 
@@ -215,7 +215,8 @@ def train_model(model_key: str, epochs: int = C.EPOCHS, batch_size: int = C.BATC
     summary = {
         "model": args.model,
         "display_name": spec["display_name"],
-        "checkpoint": spec["checkpoint"],
+        "checkpoint": C.init_checkpoint(args.model),
+        "task": C.TASK,
         "from_scratch": args.from_scratch,
         "device": str(device),
         "mixed_precision": use_amp,
